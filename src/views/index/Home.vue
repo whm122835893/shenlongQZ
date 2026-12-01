@@ -133,8 +133,9 @@
         </div>
 
         <div v-if="!goodsList.length" class="empty-box">
-          <img class="empty-img" :src="emptyImg" alt="空" />
-          <span class="empty-text">目前没有任何数据</span>
+          <img class="u-empty-light" src="@/assets/images/market/empty_box.png" alt="" />
+        <img class="u-empty-dark" src="@/assets/images/home/search-empty.png" alt="" />
+          <span class="empty-text u-empty-text">目前没有任何数据</span>
         </div>
         <div v-else class="loading-more">加载中</div>
       </div>

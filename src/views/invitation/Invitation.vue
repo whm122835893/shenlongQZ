@@ -2,7 +2,7 @@
   <div class="iv-page">
     <div class="nav-bar">
       <div class="nav-back" @click="goBack">
-        <img src="@/assets/images/market/search_back.png" alt="返回" />
+        <img class="dark-invert" src="@/assets/images/market/search_back.png" alt="返回" />
       </div>
       <div class="nav-title">邀请好友</div>
     </div>
@@ -46,8 +46,9 @@
         <div>编号</div><div>用户手机</div><div>邀请结果</div>
       </div>
       <div class="iv-record-empty">
-        <img :src="emptyImg" alt="空" />
-        <div>目前没有任何数据</div>
+        <img class="u-empty-light" src="@/assets/images/market/empty_box.png" alt="" />
+        <img class="u-empty-dark" src="@/assets/images/home/search-empty.png" alt="" />
+        <div class="u-empty-text">目前没有任何数据</div>
       </div>
     </div>
 

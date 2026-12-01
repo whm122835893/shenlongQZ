@@ -86,8 +86,9 @@
 
       <!-- 空状态（原站 mescroll 空态实测：140×140 图 + 文字13px #999） -->
       <div v-else class="empty-wrap">
-        <img class="empty-img" :src="searchEmpty" alt="空" />
-        <div class="empty-text">目前没有任何数据</div>
+        <img class="u-empty-light" src="@/assets/images/market/empty_box.png" alt="" />
+        <img class="u-empty-dark" src="@/assets/images/home/search-empty.png" alt="" />
+        <div class="empty-text u-empty-text">目前没有任何数据</div>
       </div>
     </div>
 

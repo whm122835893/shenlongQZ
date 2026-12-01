@@ -2,7 +2,7 @@
   <div class="wv-page">
     <div class="wv-nav">
       <div class="wv-back" @click="goBack">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="dark-invert" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M15 18l-6-6 6-6" />
         </svg>
       </div>

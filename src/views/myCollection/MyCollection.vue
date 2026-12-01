@@ -2,7 +2,7 @@
   <div class="mc-page">
     <div class="mc-header">
       <div class="mc-back" @click="goBack">
-        <img src="@/assets/images/market/search_back.png" alt="返回" />
+        <img class="dark-invert" src="@/assets/images/market/search_back.png" alt="返回" />
       </div>
       <div class="mc-tabs">
         <span v-for="t in tabs" :key="t" class="mc-tab" :class="{ on: cur === t }" @click="cur = t">{{ t }}</span>

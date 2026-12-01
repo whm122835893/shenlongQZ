@@ -20,8 +20,9 @@
     </div>
 
     <div class="ss-empty">
-      <img src="@/assets/images/shop/empty_box.png" alt="" />
-      <div>暂无数据</div>
+      <img class="u-empty-light" src="@/assets/images/market/empty_box.png" alt="" />
+        <img class="u-empty-dark" src="@/assets/images/home/search-empty.png" alt="" />
+      <div class="u-empty-text">暂无数据</div>
     </div>
 
     <div v-if="toast" class="ss-toast">{{ toast }}</div>
@@ -67,4 +68,5 @@ function showRule() { toast.value = '积分规则'; setTimeout(() => (toast.valu
 .ss-empty img { display: block; width: 140px; height: 140px; }
 .ss-empty div { margin-top: 3px; font-size: 13px; line-height: 15px; color: var(--t-fg-999); }
 .ss-toast { position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); background: rgba(0, 0, 0, .75); color: var(--t-fg-fff); font-size: 14px; padding: 10px 18px; border-radius: 6px; z-index: 99; }
+[data-theme="dark"] .ss-elabel { color: #ededed; }
 </style>

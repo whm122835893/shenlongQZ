@@ -87,4 +87,5 @@ function onSwitch(item) {
   color: #090909;
   font-weight: 400;
 }
+[data-theme="dark"] .tab-text.active { color: #ededed; }
 </style>

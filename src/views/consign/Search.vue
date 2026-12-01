@@ -34,4 +34,5 @@ function doSearch() {}
 .cs-input { flex: 1; border: none; outline: none; font-size: 12px; color: #303339; background: transparent; }
 .cs-input::placeholder { color: var(--t-fg-909399); }
 .cs-searchbtn { font-size: 13px; color: #303339; margin-left: 10px; white-space: nowrap; }
+[data-theme="dark"] .cs-searchbtn { color: #ededed; }
 </style>

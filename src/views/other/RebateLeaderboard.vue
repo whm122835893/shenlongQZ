@@ -2,7 +2,7 @@
   <div class="rl-page">
     <div class="nav-bar">
       <div class="nav-back" @click="goBack">
-        <img src="@/assets/images/market/search_back.png" alt="返回" />
+        <img class="dark-invert" src="@/assets/images/market/search_back.png" alt="返回" />
       </div>
     </div>
 
@@ -16,8 +16,9 @@
     </div>
 
     <div class="rl-empty">
-      <img class="rl-empty-img" :src="emptyImg" alt="空" />
-      <div class="rl-empty-text">目前没有任何数据</div>
+      <img class="u-empty-light" src="@/assets/images/market/empty_box.png" alt="" />
+        <img class="u-empty-dark" src="@/assets/images/home/search-empty.png" alt="" />
+      <div class="rl-empty-text u-empty-text">目前没有任何数据</div>
     </div>
   </div>
 </template>

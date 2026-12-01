@@ -2,7 +2,7 @@
   <div class="as-page">
     <div class="as-nav">
       <div class="as-back" @click="goBack">
-        <img src="@/assets/images/common/back_black.png" alt="返回" />
+        <img class="dark-invert" src="@/assets/images/common/back_black.png" alt="返回" />
       </div>
       <div class="as-title">活动中心</div>
     </div>
@@ -17,8 +17,9 @@
       </div>
     </div>
     <div class="as-empty">
-      <img src="@/assets/images/home/search-empty.png" alt="" />
-      <div>目前没有任何数据</div>
+      <img class="u-empty-light" src="@/assets/images/market/empty_box.png" alt="" />
+        <img class="u-empty-dark" src="@/assets/images/home/search-empty.png" alt="" />
+      <div class="u-empty-text">目前没有任何数据</div>
     </div>
     <div v-if="toast" class="as-toast">{{ toast }}</div>
   </div>

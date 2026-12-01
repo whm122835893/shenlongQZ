@@ -2,7 +2,7 @@
   <div class="nd-page">
     <div class="nd-nav">
       <div class="nd-back" @click="goBack">
-        <img src="@/assets/images/common/back_black.png" alt="返回" />
+        <img class="dark-invert" src="@/assets/images/common/back_black.png" alt="返回" />
       </div>
     </div>
     <div class="nd-body">

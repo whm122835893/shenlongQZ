@@ -2,7 +2,7 @@
   <div class="sdl-page">
     <div class="sdl-nav">
       <div class="sdl-back" @click="goBack">
-        <img src="@/assets/images/common/back_black.png" alt="返回" />
+        <img class="dark-invert" src="@/assets/images/common/back_black.png" alt="返回" />
       </div>
       <div class="sdl-title">积分明细</div>
     </div>
@@ -12,8 +12,9 @@
       </div>
     </div>
     <div class="sdl-empty">
-      <img src="@/assets/images/shop/empty_box.png" alt="" />
-      <div>暂无数据</div>
+      <img class="u-empty-light" src="@/assets/images/market/empty_box.png" alt="" />
+        <img class="u-empty-dark" src="@/assets/images/home/search-empty.png" alt="" />
+      <div class="u-empty-text">暂无数据</div>
     </div>
   </div>
 </template>

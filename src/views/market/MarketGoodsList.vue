@@ -803,4 +803,5 @@ onUnmounted(() => {
   border-radius: 8px;
   z-index: 999;
 }
+[data-theme="dark"] .mt-item.on { color: #ededed; }
 </style>

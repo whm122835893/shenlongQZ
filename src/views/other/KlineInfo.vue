@@ -68,4 +68,5 @@ function toBuy() { router.push('/pages/kline/buy?id=50') }
 .ki-btn.batch { background: #eaab4b; }
 .ki-fav { text-align: center; font-size: 10px; color: var(--t-fg-fff); }
 .ki-fav-ico { font-size: 24px; line-height: 1; }
+[data-theme="dark"] .ki-tab { color: #909090; }
 </style>

@@ -94,7 +94,8 @@
 
       <!-- 空状态（原站 mescroll 空态：仅无数据时显示 盒子插画 + 文案） -->
       <div v-else class="mk-empty">
-        <img class="empty-img" :src="emptyBox" alt="空" />
+        <img class="empty-img empty-img-light" :src="emptyBox" alt="空" />
+        <img class="empty-img empty-img-dark" :src="emptyBoxDark" alt="空" />
         <div class="empty-text">目前没有任何数据</div>
       </div>
     </div>
@@ -116,6 +117,7 @@ import rankLike from '@/assets/images/market/rank_like.png'
 import rankUnlike from '@/assets/images/market/rank_unlike.png'
 import sortDefault from '@/assets/images/market/sort_default.png'
 import emptyBox from '@/assets/images/market/empty_box.png'
+import emptyBoxDark from '@/assets/images/home/search-empty.png'
 
 const router = useRouter()
 const toast = ref('')
@@ -566,7 +568,13 @@ function onTabSwitch(item) {
   width: 150px;
   height: 135px;
   object-fit: contain;
+  opacity: 0.6;
 }
+
+/* 深色模式用透明底盒子图，避免白底方块突兀；浅色模式保持原图不变 */
+.empty-img-dark { display: none; }
+[data-theme="dark"] .empty-img-light { display: none; }
+[data-theme="dark"] .empty-img-dark { display: block; }
 
 .empty-text {
   margin-top: 8px;

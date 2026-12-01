@@ -2,13 +2,14 @@
   <div class="sr-page">
     <div class="sr-nav">
       <div class="sr-back" @click="goBack">
-        <img src="@/assets/images/common/back_black.png" alt="返回" />
+        <img class="dark-invert" src="@/assets/images/common/back_black.png" alt="返回" />
       </div>
       <div class="sr-title">兑换记录</div>
     </div>
     <div class="sr-empty">
-      <img src="@/assets/images/shop/empty_box.png" alt="" />
-      <div>暂无数据</div>
+      <img class="u-empty-light" src="@/assets/images/market/empty_box.png" alt="" />
+        <img class="u-empty-dark" src="@/assets/images/home/search-empty.png" alt="" />
+      <div class="u-empty-text">暂无数据</div>
     </div>
   </div>
 </template>

@@ -3,7 +3,7 @@
     <!-- 导航：返回 + 状态 + 倒计时 -->
     <div class="od-nav">
       <div class="nav-arrow" @click="router.back()">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        <svg class="dark-invert" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
       </div>
       <div class="nav-center">
         <svg v-if="order.order_status === 1" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e6a23c" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>

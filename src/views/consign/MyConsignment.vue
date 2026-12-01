@@ -2,15 +2,16 @@
   <div class="mc-page">
     <div class="nav-bar">
       <div class="nav-back" @click="goBack">
-        <img src="@/assets/images/market/search_back.png" alt="返回" />
+        <img class="dark-invert" src="@/assets/images/market/search_back.png" alt="返回" />
       </div>
       <div class="nav-title">我的寄售</div>
     </div>
 
     <!-- 原站实测：空态图 x=125 y=148 140×140，文字 y=291 -->
     <div class="mc-empty">
-      <img class="mc-empty-img" :src="emptyImg" alt="空" />
-      <div class="mc-empty-text">目前没有任何数据</div>
+      <img class="u-empty-light" src="@/assets/images/market/empty_box.png" alt="" />
+        <img class="u-empty-dark" src="@/assets/images/home/search-empty.png" alt="" />
+      <div class="mc-empty-text u-empty-text">目前没有任何数据</div>
     </div>
   </div>
 </template>

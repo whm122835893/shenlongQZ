@@ -4,7 +4,7 @@
     <div class="cc-navbar">
       <div class="nav-left" @click="router.back()">
       <div class="back-circle">
-        <svg viewBox="0 0 8 14" width="7" height="13" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="dark-invert" viewBox="0 0 8 14" width="7" height="13" fill="none" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <path d="M7 1 L1 7 L7 13" />
         </svg>
       </div>

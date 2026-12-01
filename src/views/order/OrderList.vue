@@ -3,7 +3,7 @@
     <!-- 顶部主导航 -->
     <div class="ol-nav">
       <div class="nav-arrow" @click="router.back()">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        <svg class="dark-invert" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
       </div>
       <div class="nav-tabs">
         <span
@@ -55,7 +55,8 @@
       </div>
 
       <div v-if="!filteredOrders.length" class="empty-box">
-        <img class="empty-img" :src="emptyImg" alt="空" />
+        <img class="empty-img empty-img-light" :src="emptyImgLight" alt="空" />
+        <img class="empty-img empty-img-dark" :src="emptyImgDark" alt="空" />
         <div class="empty-text">目前没有任何数据</div>
       </div>
     </div>
@@ -70,7 +71,8 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import TabBar from '@/components/TabBar.vue'
 import { getOrderList } from '@/api'
-import emptyImg from '@/assets/images/home/search-empty.png'
+import emptyImgLight from '@/assets/images/market/empty_box.png'
+import emptyImgDark from '@/assets/images/home/search-empty.png'
 
 const route = useRoute()
 const router = useRouter()
@@ -223,6 +225,10 @@ function onTabSwitch(item) {
   font-weight: 600;
 }
 
+[data-theme="dark"] .sub-tab.on {
+  background: #3a3a3a;
+}
+
 .order-list {
   padding: 10px 12px;
 }
@@ -307,20 +313,28 @@ function onTabSwitch(item) {
 }
 
 .empty-box {
-  padding: 80px 0;
-  text-align: center;
+  padding: 40px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .empty-img {
-  width: 120px;
-  margin: 0 auto;
+  width: 150px;
+  height: 135px;
+  object-fit: contain;
   opacity: 0.6;
 }
 
+/* 与市场页空态一致：浅色用白底原图，深色用透明底图，避免白底方块突兀 */
+.empty-img-dark { display: none; }
+[data-theme="dark"] .empty-img-light { display: none; }
+[data-theme="dark"] .empty-img-dark { display: block; }
+
 .empty-text {
+  margin-top: 8px;
   font-size: 13px;
-  color: var(--t-fg-c0c4cc);
-  margin-top: 12px;
+  color: #b6b6b6;
 }
 
 .toast {

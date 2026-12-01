@@ -2,7 +2,7 @@
   <div class="cs-page">
     <div class="cs-nav">
       <div class="cs-back" @click="goBack">
-        <img src="@/assets/images/common/back_black.png" alt="返回" />
+        <img class="dark-invert" src="@/assets/images/common/back_black.png" alt="返回" />
       </div>
       <div class="cs-title">认证结果</div>
     </div>

@@ -3,7 +3,7 @@
     <!-- 导航栏（原站 u-navbar：白底 44 高，返回黑色箭头 + 居中标题「快捷下单」） -->
     <div class="fo-navbar">
       <div class="nav-left" @click="router.back()">
-        <img class="back-ic" :src="backBlack" alt="返回" />
+        <img class="back-ic dark-invert" :src="backBlack" alt="返回" />
       </div>
       <div class="nav-title">快捷下单</div>
     </div>

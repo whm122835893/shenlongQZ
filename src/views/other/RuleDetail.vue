@@ -2,7 +2,7 @@
   <div class="rd-page">
     <div class="rd-nav">
       <div class="rd-back" @click="goBack">
-        <img src="@/assets/images/common/back_black.png" alt="返回" />
+        <img class="dark-invert" src="@/assets/images/common/back_black.png" alt="返回" />
       </div>
     </div>
     <div class="rd-wrap">
@@ -74,4 +74,5 @@ function goBack() { router.back() }
 .rd-line b.red { color: #e53935; }
 .rd-line b.green { color: #4caf50; }
 .rd-sub { font-size: 14px; line-height: 1.6; color: var(--t-fg-555); margin-top: 4px; }
+[data-theme="dark"] .rd-sec { color: #ededed; }
 </style>

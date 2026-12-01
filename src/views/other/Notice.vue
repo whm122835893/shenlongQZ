@@ -2,7 +2,7 @@
   <div class="nt-page">
     <div class="nt-topbar">
       <div class="nt-back" @click="goBack">
-        <img src="@/assets/images/market/search_back.png" alt="返回" />
+        <img class="dark-invert" src="@/assets/images/market/search_back.png" alt="返回" />
       </div>
       <div v-for="(t, i) in topTabs" :key="t" class="nt-tab" :class="{ on: activeTopTab === i }" @click="switchTopTab(i)">{{ t }}</div>
     </div>
@@ -22,8 +22,9 @@
         </div>
       </div>
       <div v-else class="nt-empty">
-        <img :src="emptyImg" alt="空" />
-        <span>目前没有任何数据</span>
+        <img class="u-empty-light" src="@/assets/images/market/empty_box.png" alt="" />
+        <img class="u-empty-dark" src="@/assets/images/home/search-empty.png" alt="" />
+        <span class="u-empty-text">目前没有任何数据</span>
       </div>
     </template>
     <div v-if="toast" class="toast">{{ toast }}</div>

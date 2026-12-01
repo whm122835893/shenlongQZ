@@ -2,7 +2,7 @@
   <div class="ns-page">
     <div class="ns-nav">
       <div class="ns-back" @click="goBack">
-        <img src="@/assets/images/common/back_black.png" alt="返回" />
+        <img class="dark-invert" src="@/assets/images/common/back_black.png" alt="返回" />
       </div>
       <div class="ns-searchbar">
         <svg class="ns-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#909399" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>
@@ -11,8 +11,9 @@
       <div class="ns-btn" @click="doSearch">搜索</div>
     </div>
     <div v-if="searched" class="ns-empty">
-      <img src="@/assets/images/home/search-empty.png" alt="" />
-      <div class="ns-empty-txt">暂无搜索结果</div>
+      <img class="u-empty-light" src="@/assets/images/market/empty_box.png" alt="" />
+        <img class="u-empty-dark" src="@/assets/images/home/search-empty.png" alt="" />
+      <div class="ns-empty-txt u-empty-text">暂无搜索结果</div>
     </div>
     <div v-if="toast" class="ns-toast">{{ toast }}</div>
   </div>
@@ -47,4 +48,5 @@ function goBack() { router.back() }
 .ns-empty img { width: 140px; height: 140px; object-fit: contain; }
 .ns-empty-txt { margin-top: 10px; font-size: 14px; color: var(--t-fg-999); }
 .ns-toast { position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); background: rgba(0,0,0,.75); color: var(--t-fg-fff); font-size: 14px; padding: 10px 18px; border-radius: 6px; z-index: 99; }
+[data-theme="dark"] .ns-btn { color: #ededed; }
 </style>

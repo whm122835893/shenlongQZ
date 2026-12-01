@@ -2,7 +2,7 @@
   <div class="ir-page">
     <div class="nav-bar">
       <div class="nav-back" @click="goBack">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#000" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        <svg class="dark-invert" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#000" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
       </div>
       <div class="nav-title">邀请记录</div>
     </div>

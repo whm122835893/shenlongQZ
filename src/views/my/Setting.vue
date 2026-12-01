@@ -2,7 +2,7 @@
   <div class="set-page">
     <div class="nav-bar">
       <div class="nav-back" @click="goBack">
-        <img src="@/assets/images/market/search_back.png" alt="返回" />
+        <img class="dark-invert" src="@/assets/images/market/search_back.png" alt="返回" />
       </div>
       <div class="nav-title">设置</div>
     </div>

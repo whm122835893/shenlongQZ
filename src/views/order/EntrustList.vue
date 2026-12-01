@@ -2,7 +2,7 @@
   <div class="el-page">
     <div class="nav-bar">
       <div class="nav-back" @click="goBack">
-        <img src="@/assets/images/market/search_back.png" alt="返回" />
+        <img class="dark-invert" src="@/assets/images/market/search_back.png" alt="返回" />
       </div>
       <div class="nav-title">我的委托</div>
     </div>
@@ -12,8 +12,9 @@
     </div>
 
     <div class="el-empty">
-      <img class="el-empty-img" :src="emptyImg" alt="空" />
-      <div class="el-empty-text">目前没有任何数据</div>
+      <img class="u-empty-light" src="@/assets/images/market/empty_box.png" alt="" />
+        <img class="u-empty-dark" src="@/assets/images/home/search-empty.png" alt="" />
+      <div class="el-empty-text u-empty-text">目前没有任何数据</div>
     </div>
   </div>
 </template>
@@ -42,4 +43,6 @@ function goBack() { router.back() }
 .el-empty { display: flex; flex-direction: column; align-items: center; padding-top: 126px; }
 .el-empty-img { width: 140px; height: 140px; object-fit: contain; }
 .el-empty-text { font-size: 13px; color: var(--t-fg-999); margin-top: 4px; }
+[data-theme="dark"] .el-tab.on { color: #ededed; }
+[data-theme="dark"] .el-tab.on::after { background: #ededed; }
 </style>

@@ -92,4 +92,5 @@ function onSwitch(item) {
   color: #090909;
   font-weight: 400;
 }
+[data-theme="dark"] .ctab-text.active { color: #ededed; }
 </style>

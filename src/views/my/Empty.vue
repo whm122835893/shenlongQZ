@@ -2,13 +2,14 @@
   <div class="empty-page">
     <div class="nav-bar">
       <div class="nav-back" @click="goBack">
-        <img src="@/assets/images/market/search_back.png" alt="返回" />
+        <img class="dark-invert" src="@/assets/images/market/search_back.png" alt="返回" />
       </div>
     </div>
 
     <div class="empty-content">
-      <img class="empty-img" src="@/assets/images/home/search-empty.png" alt="空态" />
-      <div class="empty-text">目前没有任何数据</div>
+      <img class="u-empty-light" src="@/assets/images/market/empty_box.png" alt="" />
+        <img class="u-empty-dark" src="@/assets/images/home/search-empty.png" alt="" />
+      <div class="empty-text u-empty-text">目前没有任何数据</div>
     </div>
   </div>
 </template>

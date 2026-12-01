@@ -237,3 +237,25 @@ img {
 [data-theme="dark"] .dark-invert {
   filter: invert(0.93);
 }
+
+/* ============================================================
+   全局统一空态（盒子插画 + 文案）
+   所有空态页统一：150×135、opacity .6、文案 13px #b6b6b6
+   浅色用白底原图 / 深色用透明底图，避免深色下白块突兀
+   各页定位（padding/margin）保留原站实测值，不在本类覆盖
+   ============================================================ */
+.u-empty-light,
+.u-empty-dark {
+  width: 150px !important;
+  height: 135px !important;
+  object-fit: contain !important;
+  opacity: 0.6;
+}
+.u-empty-light { display: block !important; }
+.u-empty-dark { display: none !important; }
+[data-theme="dark"] .u-empty-light { display: none !important; }
+[data-theme="dark"] .u-empty-dark { display: block !important; }
+.u-empty-text {
+  font-size: 13px !important;
+  color: #b6b6b6 !important;
+}
