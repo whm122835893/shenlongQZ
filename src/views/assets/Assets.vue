@@ -1,0 +1,489 @@
+<template>
+  <div class="as-page">
+    <!-- 顶部主 Tab：数字资产 / 实物资产 / 第三方资产（原站 .main-tabs 实测：高73px，文字16px，
+         选中 #161616 加粗 + 31×3 黄条 #FCC843，未选中 #B6B6B6） -->
+    <div class="main-tabs">
+      <div
+        v-for="t in mainTabs"
+        :key="t"
+        class="main-tab-item"
+        :class="{ active: mainTab === t }"
+        @click="switchMainTab(t)"
+      >
+        <span>{{ t }}</span>
+        <div v-if="mainTab === t" class="main-tab-line" />
+      </div>
+    </div>
+
+    <div class="content-wrap">
+      <!-- 子 Tab：藏品 / 盲盒 / 元宇宙（原站 .sub-tabs 实测：pad 5px 14px，圆角6，
+           选中底 #F6F6F6 字 #000，未选字 #9A9A9A，12px） -->
+      <div class="sub-tabs">
+        <div
+          v-for="s in subTabs"
+          :key="s"
+          class="sub-tab"
+          :class="{ active: subTab === s }"
+          @click="switchSubTab(s)"
+        >
+          <span>{{ s }}</span>
+        </div>
+      </div>
+
+      <!-- 搜索行（原站实测：框 277×37 圆角18 底#F5F5F5，放大镜16，占位12px #C0C4CC；
+           右侧「只看可合成」：圆点14×14 边框#CCC，文字11px #666） -->
+      <div class="search-row">
+        <div class="search-bar">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="#a8a8a8" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20 L16.2 16.2" />
+          </svg>
+          <input
+            v-model="keyword"
+            class="search-input"
+            type="text"
+            placeholder="输入藏品关键词"
+            @input="loadList"
+          />
+        </div>
+        <div class="compound-filter" @click="toggleCompound">
+          <div class="filter-radio" :class="{ checked: onlyCompound }">
+            <svg v-if="onlyCompound" viewBox="0 0 10 10" width="10" height="10" fill="none" stroke="#161616" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 5.2 L4.2 7.4 L8 2.8" />
+            </svg>
+          </div>
+          <span class="filter-text">只看可合成</span>
+        </div>
+      </div>
+
+      <!-- 列表（原站实测：表头 资产详情/参考价 12px #B6B6B6；
+           行 358×70，分割线 #F0F0F0；图 41×41，名称 14px/500 #323232，
+           持有 11px #A4A4A4，参考价 14px/500 #323232） -->
+      <div class="list-wrap" v-if="list.length">
+        <div class="list-header">
+          <span>资产详情</span>
+          <span>参考价</span>
+        </div>
+        <div v-for="row in list" :key="row.collection_id" class="asset-row" @click="openInstances(row)">
+          <div class="row-left">
+            <!-- 原站行为：图片加载失败显示空白（CDN 上悟空/瑞雪已 404） -->
+            <img
+              v-if="row.collection.main_image"
+              class="asset-img"
+              :src="row.collection.main_image"
+              :alt="row.collection.name"
+              @error="onImgError(row)"
+            />
+            <div v-else class="asset-img asset-img-empty" />
+            <div class="row-info">
+              <span class="asset-name">{{ row.collection.name }}</span>
+              <span class="asset-hold">持有 {{ row.num }}</span>
+            </div>
+          </div>
+          <span class="asset-price">¥ --</span>
+        </div>
+      </div>
+
+      <!-- 空状态（原站 mescroll 空态实测：140×140 图 + 文字13px #999） -->
+      <div v-else class="empty-wrap">
+        <img class="empty-img" :src="searchEmpty" alt="空" />
+        <div class="empty-text">目前没有任何数据</div>
+      </div>
+    </div>
+
+    <CompoundTabBar active="资产" @switch="onTabSwitch" />
+
+    <!-- 藏品实例浮层（原站实测：点藏品行从底部弹出，列每个实例 + 去寄售） -->
+    <div v-if="sheet.visible" class="sheet-mask" @click="closeSheet">
+      <div class="sheet" @click.stop>
+        <div class="sheet-head">
+          <span class="sheet-title">{{ sheet.name }}</span>
+          <span class="sheet-close" @click="closeSheet">×</span>
+        </div>
+        <div class="sheet-sub">持有:{{ sheet.list.length }}个</div>
+        <div class="sheet-list">
+          <div v-for="it in sheet.list" :key="it.id" class="sheet-item">
+            <img v-if="sheet.image" class="sheet-thumb" :src="sheet.image" :alt="sheet.name" />
+            <div v-else class="sheet-thumb sheet-thumb-empty" />
+            <div class="sheet-item-info">
+              <div class="sheet-code">#{{ it.collection_code }}</div>
+              <div class="sheet-day">持仓天数： {{ it.day }}</div>
+            </div>
+            <div class="sheet-sell" @click="goDetail(it)">去寄售</div>
+          </div>
+          <div class="sheet-end">已经到底了~</div>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="toast" class="toast">{{ toast }}</div>
+  </div>
+</template>
+
+<script setup>
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { usePullRefresh } from '@/composables/usePullRefresh'
+import { getMyCollection, getCollectionInstances } from '@/api/index.js'
+import CompoundTabBar from '@/components/CompoundTabBar.vue'
+import searchEmpty from '@/assets/images/assets/search_empty.png'
+
+const router = useRouter()
+
+// 原站实测三个主 Tab 与三个子 Tab
+const mainTabs = ['数字资产', '实物资产', '第三方资产']
+const subTabs = ['藏品', '盲盒', '元宇宙']
+const mainTab = ref('数字资产')
+const subTab = ref('藏品')
+const keyword = ref('')
+const onlyCompound = ref(false)
+const list = ref([])
+const toast = ref('')
+let toastTimer = null
+
+// 藏品实例浮层状态
+const sheet = ref({ visible: false, name: '', image: '', list: [] })
+
+async function openInstances(row) {
+  const res = await getCollectionInstances(row.collection_id)
+  const data = res.data || {}
+  sheet.value = {
+    visible: true,
+    name: row.collection.name,
+    image: row.collection.main_image || '',
+    list: data.list?.data || [],
+  }
+}
+function closeSheet() { sheet.value.visible = false }
+
+function showToast(text) {
+  toast.value = text
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => (toast.value = ''), 2000)
+}
+
+async function loadList() {
+  // 原站仅「数字资产-藏品」Tab 返回列表数据；其余 Tab 组合当前账号无数据，显示空态 [假设]
+  if (mainTab.value === '数字资产' && subTab.value === '藏品') {
+    const res = await getMyCollection(keyword.value, onlyCompound.value ? 1 : 0)
+    let rows = res.data.data || []
+    if (onlyCompound.value) rows = rows.filter((r) => r.can_compound === 1)
+    list.value = rows
+  } else {
+    list.value = []
+  }
+}
+loadList()
+
+// 下拉刷新（原站 mescroll：资产页可下拉重新加载）
+usePullRefresh(loadList)
+
+function switchMainTab(t) {
+  if (mainTab.value === t) return
+  mainTab.value = t
+  loadList()
+}
+
+function switchSubTab(s) {
+  if (subTab.value === s) return
+  subTab.value = s
+  loadList()
+}
+
+function toggleCompound() {
+  onlyCompound.value = !onlyCompound.value
+  loadList()
+}
+
+// 与原站一致：图片不可用时显示空白缩略图（不显示占位图案）
+function onImgError(row) {
+  row.collection.main_image = ''
+}
+
+// 原站：浮层内点「去寄售」跳藏品详情，id 为实例 id（非 collection_id）
+function goDetail(it) {
+  router.push({ path: '/pages/myCollection/collectionDetails', query: { id: it.id } })
+}
+
+function onTabSwitch(item) {
+  if (item.path === '/pages/assets/assets') return
+  // 已实现页面真实跳转；其余 tab 待实现
+  if (['/pages/index/index', '/pages/compound/index', '/pages/market/market', '/pages/my/my'].includes(item.path)) {
+    router.push({ path: item.path })
+    return
+  }
+  showToast(`「${item.name}」页将在后续页面任务中实现`)
+}
+</script>
+
+<style scoped>
+.as-page {
+  min-height: 100vh;
+  background: var(--t-bg-fff);
+  padding-bottom: 64px;
+}
+
+/* ==== 以下样式值均取自原站资产页 DOM 实测 ==== */
+.main-tabs {
+  display: flex;
+  align-items: flex-end;
+  height: 73px;
+  padding: 0 16px;
+  gap: 26px;
+  background: var(--t-bg-fff);
+}
+
+.main-tab-item {
+  position: relative;
+  height: 39px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.main-tab-item span {
+  font-size: 16px;
+  font-weight: 400;
+  color: #b6b6b6;
+}
+
+.main-tab-item.active span {
+  font-weight: 600;
+  color: var(--t-fg-161616);
+}
+
+.main-tab-line {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 31px;
+  height: 3px;
+  border-radius: 2px;
+  background: #fcc843;
+}
+
+.content-wrap {
+  padding: 12px 16px 0;
+}
+
+.sub-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.sub-tab {
+  padding: 5px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--t-fg-9a9a9a);
+  cursor: pointer;
+}
+
+.sub-tab.active {
+  background: var(--t-bg-f6f6f6);
+  color: var(--t-fg-000);
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.search-bar {
+  flex: 1;
+  height: 37px;
+  border-radius: 18px;
+  background: var(--t-bg-f5f5f5);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 8px;
+}
+
+.search-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+
+.search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 12px;
+  color: var(--t-fg-161616);
+}
+
+.search-input::placeholder {
+  color: var(--t-fg-c0c4cc);
+}
+
+.compound-filter {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.filter-radio {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid #ccc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.filter-text {
+  font-size: 11px;
+  color: var(--t-fg-666);
+}
+
+.list-wrap {
+  margin-top: 14px;
+}
+
+.list-header {
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #b6b6b6;
+}
+
+.asset-row {
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--t-bd-f0f0f0);
+  cursor: pointer;
+}
+
+.row-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.asset-img {
+  width: 41px;
+  height: 41px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--t-bg-fff);
+}
+
+.asset-img-empty {
+  background: var(--t-bg-fff);
+}
+
+.row-info {
+  display: flex;
+  flex-direction: column;
+  margin-left: 8px;
+  gap: 4px;
+}
+
+.asset-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--t-fg-323232);
+}
+
+.asset-hold {
+  font-size: 11px;
+  color: #a4a4a4;
+}
+
+.asset-price {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--t-fg-323232);
+}
+
+.empty-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 76px;
+}
+
+.empty-img {
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+}
+
+.empty-text {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--t-fg-999);
+}
+
+/* ==== 藏品实例底部浮层（原站 bottom sheet 实测） ==== */
+.sheet-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 150;
+  display: flex;
+  align-items: flex-end;
+}
+.sheet {
+  width: 100%;
+  background: var(--t-bg-fff);
+  border-radius: 16px 16px 0 0;
+  padding: 18px 16px 24px;
+  max-height: 75vh;
+  overflow-y: auto;
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.sheet-title { font-size: 16px; font-weight: 600; color: var(--t-fg-161616); }
+.sheet-close { font-size: 22px; line-height: 1; color: var(--t-fg-999); cursor: pointer; padding: 0 2px; }
+.sheet-sub { font-size: 12px; color: var(--t-fg-999); margin-top: 6px; }
+.sheet-list { margin-top: 14px; }
+.sheet-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--t-bd-f0f0f0);
+}
+.sheet-thumb { width: 48px; height: 48px; border-radius: 4px; object-fit: cover; flex: 0 0 48px; }
+.sheet-thumb-empty { background: var(--t-bg-f5f5f5); }
+.sheet-item-info { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.sheet-code { font-size: 14px; font-weight: 600; color: var(--t-fg-161616); }
+.sheet-day { font-size: 12px; color: var(--t-fg-666); }
+.sheet-sell {
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: #fcc843;
+  color: #161616;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sheet-end { text-align: center; font-size: 12px; color: var(--t-fg-c0c4cc); padding: 16px 0 4px; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.75);
+  color: var(--t-fg-fff);
+  font-size: 13px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  z-index: 200;
+  max-width: 70%;
+  text-align: center;
+}
+</style>

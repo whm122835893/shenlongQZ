@@ -1,0 +1,239 @@
+/* ============================================================
+   主题变量：浅色值 = 原站实测硬编码值（保证浅色态零变化）
+   [data-theme="dark"] 下覆盖为深色值
+   ============================================================ */
+:root {
+  /* 页面/卡片背景 */
+  --c-bg: #fff;            /* 主背景（原 #fff） */
+  --c-bg-sub: #f5f5f5;     /* 次级浅灰背景（原 #f5f5f5/#f6f6f6/#f7f7f7 系） */
+  --c-bg-card: #fff;       /* 卡片背景 */
+  --c-bg-input: #f6f6f6;   /* 输入框/占位底 */
+  /* 文字 */
+  --c-text: #1e1e1e;       /* 主文字（原 #1e1e1e/#333/#111/#000 系） */
+  --c-text-2: #666;        /* 次要文字 */
+  --c-text-3: #999;        /* 辅助/占位文字（原 #999/#9a9a9a 系） */
+  --c-text-invert: #fff;   /* 反色文字（按钮/深色底上的白字，深色模式保持白） */
+  /* 分割线/边框 */
+  --c-line: #f0f0f0;       /* 分割线（原 #f0f0f0/#eee 系） */
+  --c-border: #e5e5e5;     /* 边框 */
+  /* 主题色（深浅不变） */
+  --c-brand: #fbc72b;
+  --c-brand-2: #ffc833;
+}
+
+[data-theme="dark"] {
+  --c-bg: #161616;
+  --c-bg-sub: #0f0f0f;
+  --c-bg-card: #1e1e1e;
+  --c-bg-input: #2a2a2a;
+  --c-text: #e8e8e8;
+  --c-text-2: #b0b0b0;
+  --c-text-3: #808080;
+  --c-text-invert: #fff;
+  --c-line: #2e2e2e;
+  --c-border: #3a3a3a;
+}
+
+:root {
+  --t-bd-d9d9d9: #d9d9d9;
+  --t-bd-dcdfe6: #dcdfe6;
+  --t-bd-e0e0e0: #e0e0e0;
+  --t-bd-e5e5e5: #e5e5e5;
+  --t-bd-ececec: #ececec;
+  --t-bd-eee: #eee;
+  --t-bd-eef0f3: #eef0f3;
+  --t-bd-f0f0f0: #f0f0f0;
+  --t-bd-f2f2f2: #f2f2f2;
+  --t-bg-f1f0f0: #f1f0f0;
+  --t-bg-f2f3f5: #f2f3f5;
+  --t-bg-f4f6fa: #f4f6fa;
+  --t-bg-f5f5f5: #f5f5f5;
+  --t-bg-f5f5f7: #f5f5f7;
+  --t-bg-f5f6f7: #f5f6f7;
+  --t-bg-f5f6f8: #f5f6f8;
+  --t-bg-f5f6fa: #f5f6fa;
+  --t-bg-f6f6f6: #f6f6f6;
+  --t-bg-f7f7f7: #f7f7f7;
+  --t-bg-f7f7f9: #f7f7f9;
+  --t-bg-f7f8fa: #f7f8fa;
+  --t-bg-f8f8f8: #f8f8f8;
+  --t-bg-f8f9fc: #f8f9fc;
+  --t-bg-f9f9f9: #f9f9f9;
+  --t-bg-fff: #fff;
+  --t-fg-000: #000;
+  --t-fg-0d0d0d: #0d0d0d;
+  --t-fg-111: #111;
+  --t-fg-161616: #161616;
+  --t-fg-1a1a1a: #1a1a1a;
+  --t-fg-1e1e1e: #1e1e1e;
+  --t-fg-222: #222;
+  --t-fg-303030: #303030;
+  --t-fg-323232: #323232;
+  --t-fg-333: #333;
+  --t-fg-4a4a4a: #4a4a4a;
+  --t-fg-555: #555;
+  --t-fg-606266: #606266;
+  --t-fg-666: #666;
+  --t-fg-7a7a7a: #7a7a7a;
+  --t-fg-888: #888;
+  --t-fg-909399: #909399;
+  --t-fg-999: #999;
+  --t-fg-9a9a9a: #9a9a9a;
+  --t-fg-aaa: #aaa;
+  --t-fg-bbb: #bbb;
+  --t-fg-c0c4cc: #c0c4cc;
+  --t-fg-c8c8c8: #c8c8c8;
+  --t-fg-fff: #fff;
+  --t-kk-name: #2b2b2b;
+}
+
+[data-theme="dark"] {
+  --t-bd-d9d9d9: #333333;
+  --t-bd-dcdfe6: #333333;
+  --t-bd-e0e0e0: #333333;
+  --t-bd-e5e5e5: #333333;
+  --t-bd-ececec: #333333;
+  --t-bd-eee: #333333;
+  --t-bd-eef0f3: #333333;
+  --t-bd-f0f0f0: #333333;
+  --t-bd-f2f2f2: #333333;
+  --t-bg-f1f0f0: #121212;
+  --t-bg-f2f3f5: #121212;
+  --t-bg-f4f6fa: #121212;
+  --t-bg-f5f5f5: #121212;
+  --t-bg-f5f5f7: #121212;
+  --t-bg-f5f6f7: #121212;
+  --t-bg-f5f6f8: #121212;
+  --t-bg-f5f6fa: #121212;
+  --t-bg-f6f6f6: #121212;
+  --t-bg-f7f7f7: #121212;
+  --t-bg-f7f7f9: #121212;
+  --t-bg-f7f8fa: #121212;
+  --t-bg-f8f8f8: #121212;
+  --t-bg-f8f9fc: #121212;
+  --t-bg-f9f9f9: #121212;
+  --t-bg-fff: #1e1e1e;
+  --t-fg-000: #ededed;
+  --t-fg-0d0d0d: #ededed;
+  --t-fg-111: #ededed;
+  --t-fg-161616: #ededed;
+  --t-fg-1a1a1a: #ededed;
+  --t-fg-1e1e1e: #ededed;
+  --t-fg-222: #ededed;
+  --t-fg-303030: #ededed;
+  --t-fg-323232: #ededed;
+  --t-fg-333: #ededed;
+  --t-fg-4a4a4a: #b8b8b8;
+  --t-fg-555: #b8b8b8;
+  --t-fg-606266: #b8b8b8;
+  --t-fg-666: #b8b8b8;
+  --t-fg-7a7a7a: #909090;
+  --t-fg-888: #909090;
+  --t-fg-909399: #909090;
+  --t-fg-999: #909090;
+  --t-fg-9a9a9a: #909090;
+  --t-fg-aaa: #909090;
+  --t-fg-bbb: #909090;
+  --t-fg-c0c4cc: #909090;
+  --t-fg-c8c8c8: #909090;
+  --t-fg-fff: #fff;
+  --t-kk-name: #ededed;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: SourceHanSansCN, -apple-system, BlinkMacSystemFont, 'Helvetica Neue',
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+  background: var(--c-bg);
+  color: var(--c-text);
+  transition: background-color 0.2s, color 0.2s;
+  /* 禁用浏览器原生下拉刷新/橡皮筋，避免与自定义下拉刷新双重触发 */
+  overscroll-behavior-y: none;
+}
+
+#app {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+  background: var(--c-bg);
+}
+
+input,
+button {
+  font-family: inherit;
+  border: none;
+  outline: none;
+  background: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+img {
+  display: block;
+}
+
+/* ============================================================
+   通用下拉刷新（usePullRefresh）—— 100% 对齐原站 mescroll
+   原站首页（h5.tuojinchuan.top）实测：搜索栏固定顶部，下拉时其下方
+   内容整体下移、露出 dragon_refresh lottie（金色龙，50×80，20帧上下弹跳）。
+   容器从搜索栏下方(top:44px)展开，z-index 低于搜索栏(10)，不盖搜索栏。
+   ============================================================ */
+.u-pr-indicator {
+  position: fixed;
+  top: 44px;              /* 搜索栏高度，logo 露在搜索栏下方 */
+  left: 50%;
+  z-index: 4;             /* 低于搜索栏(10)与内容，藏在被推下去的内容背后 */
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  height: 0;
+  overflow: hidden;
+  background: transparent; /* 原站 downwarp 为 transparent，露出的是页面背景 */
+  display: flex;
+  align-items: flex-end;   /* logo 贴近下移内容的顶部（banner 上沿） */
+  justify-content: center;
+  padding-bottom: 6px;
+  box-sizing: border-box;
+  pointer-events: none;
+  transition: height .18s ease-out;
+}
+/* 空闲态彻底收起：padding-bottom 归零，避免 height:0 时 border-box 下仍留 6px 缝隙露出金龙 */
+.u-pr-indicator[data-state="idle"] {
+  padding-bottom: 0;
+  opacity: 0;
+}
+.u-pr-lottie {
+  width: 56px;
+  height: 90px;
+  flex: none;
+  margin-bottom: -4px;
+}
+.u-pr-lottie svg {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ============================================================
+   纯黑透明底图标深色模式反色（全局，供各页复用 .dark-invert）
+   客服/铃铛/搜索/公告更多等黑色图标在深底上黑贴黑，翻成浅色
+   ============================================================ */
+[data-theme="dark"] .dark-invert {
+  filter: invert(0.93);
+}

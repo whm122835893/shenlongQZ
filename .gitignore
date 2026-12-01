@@ -1,0 +1,22 @@
+# 依赖与构建产物
+node_modules/
+dist/
+
+# 本地环境
+.DS_Store
+*.log
+.env
+.env.*
+
+# 原站侦查/调试截图（根目录，非项目资源）
+/asset_click_result.png
+/compare_*.png
+/compound_click_result.png
+/guihua_*.png
+/notice_*_result.png
+/rollback_*.png
+/verify_*.png
+
+# 图片生成与原始备份中间产物（成品已在 src/assets/images 内）
+.generated-shengxiao/
+.backup-original-collections/

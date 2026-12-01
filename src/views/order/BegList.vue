@@ -1,0 +1,46 @@
+<template>
+  <div class="bl-page">
+    <div class="nav-bar">
+      <div class="nav-back" @click="goBack">
+        <img src="@/assets/images/market/search_back.png" alt="返回" />
+      </div>
+      <div class="nav-title">我的求购</div>
+    </div>
+
+    <div class="bl-tabs">
+      <span v-for="t in tabs" :key="t" class="bl-tab" :class="{ on: cur === t }" @click="cur = t">{{ t }}</span>
+    </div>
+
+    <div class="bl-empty">
+      <img class="bl-empty-img" :src="emptyImg" alt="空" />
+      <div class="bl-empty-text">目前没有任何数据</div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import emptyImg from '@/assets/images/home/search-empty.png'
+const router = useRouter()
+const tabs = ['全部', '求购中', '已成交', '已取消']
+const cur = ref('全部')
+function goBack() { router.back() }
+</script>
+
+<style scoped>
+.bl-page { min-height: 100vh; background: var(--t-bg-fff); }
+.nav-bar { position: relative; height: 44px; display: flex; align-items: center; justify-content: center; }
+.nav-back { position: absolute; left: 16px; width: 26px; height: 44px; display: flex; align-items: center; }
+.nav-back img { width: 10px; height: 18px; object-fit: contain; }
+.nav-title { font-size: 17px; font-weight: 700; color: var(--t-fg-000); }
+/* 原站实测：tab 容器 x=14 左右留白、y≈46 h≈40 描边圆角 */
+.bl-tabs { display: flex; justify-content: space-around; align-items: center; height: 40px; margin: 6px 14px 0; border: 1px solid var(--t-bd-e5e5e5); border-radius: 10px; padding: 0 4px; }
+.bl-tab { font-size: 15px; color: var(--t-fg-999); font-weight: 500; position: relative; padding: 8px 0; }
+.bl-tab.on { color: #16181f; font-weight: 700; }
+.bl-tab.on::after { content: ''; position: absolute; left: 50%; transform: translateX(-50%); bottom: 0; width: 18px; height: 3px; border-radius: 2px; background: #000; }
+/* 原站实测：空态图 x=125 y=170 140×140，nav 44px → padding-top 126px */
+.bl-empty { display: flex; flex-direction: column; align-items: center; padding-top: 126px; }
+.bl-empty-img { width: 140px; height: 140px; object-fit: contain; }
+.bl-empty-text { font-size: 13px; color: var(--t-fg-999); margin-top: 4px; }
+</style>
