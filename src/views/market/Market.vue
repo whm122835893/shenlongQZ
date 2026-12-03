@@ -94,9 +94,9 @@
 
       <!-- 空状态（原站 mescroll 空态：仅无数据时显示 盒子插画 + 文案） -->
       <div v-else class="mk-empty">
-        <img class="empty-img empty-img-light" :src="emptyBox" alt="空" />
-        <img class="empty-img empty-img-dark" :src="emptyBoxDark" alt="空" />
-        <div class="empty-text">目前没有任何数据</div>
+        <img class="empty-img empty-img-light u-empty-light" :src="emptyBox" alt="空" />
+        <img class="empty-img empty-img-dark u-empty-dark" :src="emptyBoxDark" alt="空" />
+        <div class="empty-text u-empty-text">目前没有任何数据</div>
       </div>
     </div>
 
@@ -316,18 +316,19 @@ function onTabSwitch(item) {
   background: #fcc843;
 }
 
-/* 系列 Tab：fixed y78 h38 白底；badge 24×11 #FCC843 fs8；tab-item h26 12px */
+/* 系列 Tab：fixed y71 h51（与顶栏 0-71 无缝拼接、下沿盖住内容起点 122，滚动时内容不会从缝里透出）；
+   内部 padding-top 7 保持原视觉：badge 24×11 #FCC843 fs8；tab-item h26 12px */
 .mk-series {
   position: fixed;
-  top: 78px;
+  top: 71px;
   left: 50%;
   transform: translateX(-50%);
   width: 100%;
   max-width: 480px;
-  height: 38px;
+  height: 51px;
   background: var(--t-bg-fff);
   display: flex;
-  padding: 0 15px;
+  padding: 7px 15px 0;
   box-sizing: border-box;
   overflow-x: auto;
   scrollbar-width: none;

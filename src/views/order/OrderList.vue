@@ -55,9 +55,9 @@
       </div>
 
       <div v-if="!filteredOrders.length" class="empty-box">
-        <img class="empty-img empty-img-light" :src="emptyImgLight" alt="空" />
-        <img class="empty-img empty-img-dark" :src="emptyImgDark" alt="空" />
-        <div class="empty-text">目前没有任何数据</div>
+        <img class="empty-img empty-img-light u-empty-light" :src="emptyImgLight" alt="空" />
+        <img class="empty-img empty-img-dark u-empty-dark" :src="emptyImgDark" alt="空" />
+        <div class="empty-text u-empty-text">目前没有任何数据</div>
       </div>
     </div>
 

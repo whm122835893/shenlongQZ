@@ -139,7 +139,7 @@ function onItem(item) {
 .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.75); color: var(--t-fg-fff); padding: 10px 20px; border-radius: 6px; font-size: 14px; }
 /* 主题选择层 */
 .ts-mask { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 200; display: flex; align-items: flex-end; }
-.ts-sheet { width: 100%; background: var(--t-bg-card); border-radius: 14px 14px 0 0; padding: 6px 0 env(safe-area-inset-bottom); }
+.ts-sheet { width: 100%; background: var(--t-bg-fff); border-radius: 14px 14px 0 0; padding: 6px 0 env(safe-area-inset-bottom); }
 .ts-title { text-align: center; font-size: 14px; color: var(--t-fg-999); padding: 14px 0 10px; }
 .ts-option { height: 54px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--c-text); position: relative; }
 .ts-option.on { color: var(--c-brand); font-weight: 600; }
