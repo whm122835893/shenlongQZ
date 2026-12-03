@@ -12,7 +12,7 @@
       <div class="nav-title">合成中心</div>
     </div>
 
-    <!-- 活动卡片列表（原站实测：358×140 白卡，左文右图） -->
+    <!-- 活动卡片列表（对齐塞波岛 colorfulMix 版式：左图右文 + 底部状态条，颜色保留本站） -->
     <div class="cc-list">
       <div
         v-for="act in activities"
@@ -20,14 +20,19 @@
         class="cc-card"
         @click="onActivity(act)"
       >
-        <div class="cc-card-left">
-          <div class="cc-name">{{ act.title }}</div>
-          <div class="cc-time">{{ timeRangeOf(act) }}</div>
-          <div class="cc-status" @click.stop="onStatus(act)">
-            {{ statusTextOf(act) }}
+        <div class="cc-card-body">
+          <img class="cc-img" :src="act.image" :alt="act.title" />
+          <div class="cc-card-info">
+            <div class="cc-name">{{ act.title }}</div>
+            <div class="cc-time">{{ timeRangeOf(act) }}</div>
           </div>
         </div>
-        <img class="cc-img" :src="act.image" :alt="act.title" />
+        <div class="cc-strip" @click.stop="onStatus(act)">
+          <span class="cc-status" :class="{ off: !isActive(act) }">{{ statusTextOf(act) }}</span>
+          <svg class="cc-arrow" viewBox="0 0 8 14" width="8" height="13" fill="none" stroke="#cccccc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 1 L7 7 L1 13" />
+          </svg>
+        </div>
       </div>
 
       <div v-if="!activities.length" class="cc-empty">目前没有任何数据</div>
@@ -59,11 +64,14 @@ function timeRangeOf(act) {
   return `${fmt(act.real_start_time)} - ${fmt(act.real_end_time)}`
 }
 
-/** 按钮状态：未开始=倒计时，进行中=合成，已结束=已结束 */
+/** 状态：未开始=活动未开始，进行中=活动进行中 · 参与合成，已结束=活动已结束 */
 function statusTextOf(act) {
-  if (now.value < act.real_start_time) return '倒计时'
-  if (now.value > act.real_end_time) return '已结束'
-  return '合成'
+  if (now.value < act.real_start_time) return '活动未开始 · 倒计时'
+  if (now.value > act.real_end_time) return '活动已结束'
+  return '活动进行中 · 参与合成'
+}
+function isActive(act) {
+  return now.value >= act.real_start_time && now.value <= act.real_end_time
 }
 
 function showToast(text) {
@@ -95,10 +103,10 @@ function onStatus(act) {
 </script>
 
 <style scoped>
-/* ==== 以下样式值均取自原站合成中心页 DOM 实测；背景按用户要求改为浅色 ==== */
+/* ==== 版式对齐塞波岛 colorfulMix；配色保留本站：白底灰卡 ==== */
 .cc-page {
   min-height: 100vh;
-  background: var(--t-bg-f5f6f7);
+  background: var(--t-bg-fff);
   padding-bottom: 31px;
 }
 
@@ -143,71 +151,85 @@ function onStatus(act) {
   color: var(--t-fg-1a1a1a);
 }
 
-/* 列表：y59 = navbar 44 + 15，左右 16，卡片间距 12 */
+/* 列表：y59 = navbar 44 + 15，左右 16，卡片间距 10（对齐塞波岛 gap 10） */
 .cc-list {
   padding: 59px 16px 0;
 }
 
-/* 卡片：358×140 白底圆角 8，左文右图两端对齐 */
+/* 卡片：灰底（白页上的灰卡，颜色保留本站），圆角 8，上下两段 */
 .cc-card {
-  width: 358px;
-  height: 140px;
-  background: var(--t-bg-fff);
+  background: var(--t-bg-f5f6f7);
   border-radius: 8px;
-  display: flex;
-  justify-content: space-between;
   overflow: hidden;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   cursor: pointer;
 }
 
-/* 左侧文字区：212×140，padding 0 16px，纵向排布 */
-.cc-card-left {
-  width: 212px;
-  height: 140px;
-  padding: 0 16px;
-  box-sizing: border-box;
+/* 上段：左图 62×62（圆角 6）+ 右侧标题/时间，padding 12 */
+.cc-card-body {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+}
+
+.cc-img {
+  width: 62px;
+  height: 62px;
+  border-radius: 6px;
+  background: var(--t-bg-fff);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.cc-card-info {
+  flex: 1;
+  min-width: 0;
 }
 
 .cc-name {
-  margin-top: 10px;
   font-size: 15px;
-  color: var(--t-fg-4a4a4a);
+  font-weight: 600;
+  color: var(--t-fg-1a1a1a);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .cc-time {
-  margin-top: 2px;
+  margin-top: 6px;
   font-size: 12px;
   color: var(--t-fg-4a4a4a);
 }
 
-/* 状态按钮：104×37 圆角 16 bg#2A51EF 白字 14px/500 */
-.cc-status {
-  margin-top: 12px;
-  width: 104px;
+/* 底部状态条：37px，上分隔线 + 状态文字 + 右箭头（对齐塞波岛版式） */
+.cc-strip {
   height: 37px;
-  border-radius: 16px;
-  background: #2a51ef;
-  color: var(--t-fg-fff);
-  font-size: 14px;
-  font-weight: 500;
+  box-sizing: border-box;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  padding: 0 12px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
+  justify-content: space-between;
 }
 
-/* 右图：140×140 圆角 8 */
-.cc-img {
-  width: 140px;
-  height: 140px;
-  border-radius: 8px;
-  object-fit: cover;
+[data-theme="dark"] .cc-strip {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+/* 状态文字：进行中用本站黄 #FBC72B；未开始/已结束灰 #999 */
+.cc-status {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fbc72b;
+}
+
+.cc-status.off {
+  color: #999999;
+  font-weight: 400;
+}
+
+.cc-arrow {
   flex-shrink: 0;
 }
 

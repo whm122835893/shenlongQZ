@@ -213,21 +213,31 @@ img {
   pointer-events: none;
   transition: height .18s ease-out;
 }
-/* 空闲态彻底收起：padding-bottom 归零，避免 height:0 时 border-box 下仍留 6px 缝隙露出金龙 */
+/* 空闲态彻底收起：padding-bottom 归零，避免 height:0 时 border-box 下仍留 6px 缝隙露出图标 */
 .u-pr-indicator[data-state="idle"] {
   padding-bottom: 0;
   opacity: 0;
 }
+/* 图标 = 站点 logo（红底"彪"字方标）圆形小尺寸，下拉露出；刷新中上下弹跳（原金龙 lottie 同款手感） */
 .u-pr-lottie {
-  width: 56px;
-  height: 90px;
+  width: 40px;
+  height: 40px;
   flex: none;
-  margin-bottom: -4px;
+  margin-bottom: -2px;
 }
-.u-pr-lottie svg {
+.u-pr-logo {
   display: block;
-  width: 100% !important;
-  height: 100% !important;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.u-pr-indicator[data-state="loading"] .u-pr-logo {
+  animation: u-pr-bounce .7s ease-in-out infinite;
+}
+@keyframes u-pr-bounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
 }
 
 /* ============================================================

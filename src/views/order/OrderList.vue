@@ -147,7 +147,7 @@ function onTabSwitch(item) {
     router.push({ path: item.path })
     return
   }
-  showToast(`「${item.name}」页将在后续页面任务中实现`)
+  router.push({ path: item.path })  // 兜底：tab 全部真实跳转
 }
 </script>
 

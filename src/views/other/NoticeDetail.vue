@@ -10,6 +10,14 @@
       <div class="nd-time">{{ detail ? timeText : '' }}</div>
       <div class="nd-content" v-if="detail" v-html="detail.content"></div>
       <div class="nd-content nd-empty" v-else>暂无公告内容</div>
+      <!-- 原站同款底部风险提示：白底段落式，加粗【】标题 + 正文 -->
+      <div class="nd-risk">
+        <div class="nd-risk-h">【彪子文创风险提示】：</div>
+        <p class="nd-risk-text">彪子文创发售的数字藏品仅具备收藏欣赏价值，官方对藏品价格不构成任何指导意义，请谨慎购买，严防炒作。</p>
+        <div class="nd-risk-h">【彪子文创郑重提醒广大用户】：</div>
+        <p class="nd-risk-text">平台对于使用第三方工具锁单、抢单;以平台的名义进行承诺收益、承诺回购、非法集资、非法吸收公众存款;为了非法目的进行拉人头、要求缴纳入门费、团队计酬返利等涉嫌传销的行为或故意从事旨在对平台、平台用户或服务的履行造成不利影响的等行为秉持零容忍态度，一经发现将采取封号、冻结等措施。请大家规范抢购，不要轻信此类第三方工具或任何非官方的抢购信息，避免造成个人财产损失！</p>
+        <p class="nd-risk-text">根据国家反洗钱、反诈骗等法律法规规定，特提醒广大用户严格遵守国家法律法规，禁止在彪子文创平台进行洗钱、诈骗、赌博、开设赌场、非法集资、非法融资、传销等违法行为，否则一经平台查实，将对您的彪子文创账号作出封禁、冻结等处理，并移交国家司法机关追究其法律责任。</p>
+      </div>
     </div>
     <div v-if="toast" class="nd-toast">{{ toast }}</div>
   </div>
@@ -43,6 +51,10 @@ function goBack() { router.back() }
 .nd-title { margin: 18px 0 0; font-size: 18px; line-height: 27px; color: var(--t-fg-161616); font-weight: 700; }
 .nd-time { margin-top: 12px; font-size: 11px; font-weight: 300; color: #757575; }
 .nd-content { margin-top: 16px; }
+/* 底部风险提示（原站样式：白底段落式，无背景块；标题加粗、正文行距宽） */
+.nd-risk { margin-top: 24px; }
+.nd-risk-h { font-size: 15px; font-weight: 700; color: var(--t-fg-161616); margin: 18px 0 0; }
+.nd-risk-text { font-size: 14px; color: var(--t-fg-333); line-height: 1.9; text-align: justify; margin: 10px 0 0; }
 .nd-toast { position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); background: rgba(0,0,0,.75); color: var(--t-fg-fff); font-size: 14px; padding: 10px 18px; border-radius: 6px; z-index: 99; }
 </style>
 

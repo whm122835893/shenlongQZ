@@ -44,7 +44,7 @@
         </div>
       </div>
 
-      <!-- 公告栏 -->
+      <!-- 公告栏（对齐塞波岛：48px 高 / #F6F6F6 / 圆角8px / 标签16px加粗#333 / 正文12px#666 / 无右侧图标） -->
       <div class="notice-bar" @click="onNotice">
         <span class="notice-label">公告</span>
         <div class="notice-scroll">
@@ -52,6 +52,7 @@
             <span :key="noticeIndex" class="notice-text">{{ currentNotice }}</span>
           </transition>
         </div>
+        <!-- 塞波岛同款"≡"三条杠图标：10×10，深色自动反色 -->
         <img class="notice-more dark-invert" :src="moreIcon" alt="更多" @click.stop="onNoticeMore" />
       </div>
 
@@ -165,7 +166,7 @@ import searchIcon from '@/assets/images/home/index_serch.png'
 import serviceIcon from '@/assets/images/home/index_service.png'
 import bellIcon from '@/assets/images/home/index_bell.png'
 import bellIconDark from '@/assets/images/home/index_bell_dark.png'
-import moreIcon from '@/assets/images/home/index_more.png'
+import moreIcon from '@/assets/images/home/notice_more_sibo.png'
 import emptyImg from '@/assets/images/home/search-empty.png'
 
 const router = useRouter()
@@ -264,7 +265,6 @@ usePullRefresh(loadAll)
 function onSearch() { router.push({ path: '/pages/market/search' }) }
 function onService() { router.push({ path: '/pages/my/service' }) }
 function onNotice() { router.push({ path: '/pages/notice/noticeDetails', query: { id: 54 } }) }
-// 原站 w-notice 的 handleMore：右侧“更多”图标 → 公告列表 /pages/notice/notice
 function onNoticeMore() { router.push({ path: '/pages/notice/notice' }) }
 function onBell() { router.push({ path: '/pages/notice/notice' }) }
 function onMenu(m) {
@@ -311,7 +311,7 @@ function onTabSwitch(item) {
     router.push({ path: '/pages/my/my' })
     return
   }
-  showToast(`「${item.name}」页将在后续页面任务中实现`)
+  router.push({ path: item.path })  // 兜底：tab 全部真实跳转
 }
 </script>
 
@@ -431,7 +431,7 @@ function onTabSwitch(item) {
   margin: 0 10px;
   border-radius: 12px;
   overflow: hidden;
-  height: 126px;
+  height: 166px;
   background: #c0392b;
 }
 
@@ -473,39 +473,42 @@ function onTabSwitch(item) {
   background: var(--t-bg-fff);
 }
 
-/* 公告栏 */
+/* 公告栏：塞波岛实测 .notice(h48 / bg #F6F6F6 / radius 8 / padding 10px / margin-top 15px) */
 .notice-bar {
-  margin: 10px;
+  margin: 15px 10px 10px;
   height: 48px;
-  background: var(--t-bg-f5f6f7);
-  border-radius: 12px;
+  background: var(--t-bg-f6f6f6);
+  border-radius: 8px;
   display: flex;
   align-items: center;
-  padding: 0 12px;
-  gap: 10px;
+  padding: 0 10px;
+  gap: 2px;
   cursor: pointer;
   overflow: hidden;
 }
 
+/* "公告"标签：塞波岛 16px bold #333 */
 .notice-label {
   font-size: 16px;
   font-weight: 700;
-  color: var(--t-fg-1a1a1a);
+  color: var(--t-fg-333);
   flex-shrink: 0;
 }
 
+/* 垂直轮播区：塞波岛 .swiper_n h25 */
 .notice-scroll {
   flex: 1;
-  height: 22px;
+  height: 25px;
   overflow: hidden;
   position: relative;
 }
 
+/* 正文：塞波岛 .swiper-item_n 12px #666 */
 .notice-text {
   display: block;
-  font-size: 15px;
-  color: var(--t-fg-333);
-  line-height: 22px;
+  font-size: 12px;
+  color: var(--t-fg-666);
+  line-height: 25px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -517,18 +520,19 @@ function onTabSwitch(item) {
 }
 
 .notice-slide-enter-from {
-  transform: translateY(22px);
+  transform: translateY(25px);
   opacity: 0;
 }
 
 .notice-slide-leave-to {
-  transform: translateY(-22px);
+  transform: translateY(-25px);
   opacity: 0;
 }
 
+/* 右侧"≡"三条杠：塞波岛实测 10×10 */
 .notice-more {
-  width: 18px;
-  height: 18px;
+  width: 10px;
+  height: 10px;
   object-fit: contain;
   flex-shrink: 0;
 }
@@ -606,6 +610,16 @@ function onTabSwitch(item) {
   gap: 10px;
   flex-shrink: 0;
   cursor: pointer;
+  /* 对齐塞波岛：白底卡片 + 浅灰描边（圆角按用户要求 12px） */
+  background: var(--t-bg-fff);
+  border: 1px solid #f0f0f0;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+[data-theme="dark"] .activity-card {
+  background: var(--t-bg-fff);
+  border-color: #333;
 }
 
 .act-img {
@@ -717,7 +731,6 @@ function onTabSwitch(item) {
   display: flex;
   align-items: center;
   padding: 10px 0;
-  border-top: 1px solid var(--t-bg-f5f5f5);
   cursor: pointer;
 }
 

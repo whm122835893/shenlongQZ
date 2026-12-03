@@ -15,10 +15,10 @@
 <script setup>
 import tabHomeActive from '@/assets/images/tabbar/index2.png'
 import tabHomeActiveYellow from '@/assets/images/tabbar/index2_active.png'
-import tabCompound from '@/assets/images/tabbar/tab_compound.png'
-import tabCompoundActive from '@/assets/images/tabbar/tab_compound_active.png'
 import tabMarket from '@/assets/images/tabbar/tab_market.png'
 import tabMarketActive from '@/assets/images/tabbar/tab_market_active.png'
+import tabNotice from '@/assets/images/tabbar/tab_notice.png'
+import tabNoticeActive from '@/assets/images/tabbar/tab_notice_active.png'
 import tabAssets from '@/assets/images/tabbar/tab_assets.png'
 import tabAssetsActive from '@/assets/images/tabbar/tab_assets_active.png'
 import tabMy from '@/assets/images/tabbar/tab_my.png'
@@ -29,11 +29,11 @@ defineProps({
 })
 const emit = defineEmits(['switch'])
 
-// Tab 结构与图标均来自原站实测（diypage tabbar + uni 编译产物内嵌图标）
+// Tab 结构与图标均来自原站实测（diypage tabbar + uni 编译产物内嵌图标）；「合成」→「公告」对齐塞波岛
 const tabs = [
   { name: '首页', path: '/pages/index/index', icon: tabHomeActive, activeIcon: tabHomeActiveYellow },
-  { name: '合成', path: '/pages/compound/index', icon: tabCompound, activeIcon: tabCompoundActive },
   { name: '市场', path: '/pages/market/market', icon: tabMarket, activeIcon: tabMarketActive },
+  { name: '公告', path: '/pages/notice/notice', icon: tabNotice, activeIcon: tabNoticeActive },
   { name: '资产', path: '/pages/assets/assets', icon: tabAssets, activeIcon: tabAssetsActive },
   { name: '我的', path: '/pages/my/my', icon: tabMy, activeIcon: tabMyActive },
 ]

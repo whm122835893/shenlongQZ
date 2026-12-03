@@ -1,15 +1,14 @@
 import { onMounted, onUnmounted, ref } from 'vue'
-import lottie from 'lottie-web'
-import dragonRefresh from '@/assets/lottie/dragon_refresh.json'
+import appLogo from '@/assets/images/logo/logo.png'
 
 /**
- * 通用下拉刷新（100% 对齐原站 mescroll + dragon_refresh lottie）
+ * 通用下拉刷新（100% 对齐原站 mescroll 手感；图标 = 站点 logo 弹跳动画）
  *
  * 原站实测（h5.tuojinchuan.top 首页）：
  *  - 顶部搜索栏固定不动；下拉时其【下方主体内容整体下移】，露出顶部空间
  *  - banner 等内容是被"推下去"的（完整可见），不是被盖住
- *  - logo = lottie「dragon_refresh」：金色龙 100×160，20 帧，上下弹跳不旋转
- *  - 下拉中 goToAndStop(进度×19)；刷新中 loop+play；空闲停第 0 帧
+ *  - 图标 = 金色龙 lottie，上下弹跳不旋转 → 现替换为站点 logo（红底"彪"字方标）同款弹跳
+ *  - 下拉跟手；刷新中 loop 弹跳；空闲隐藏
  *
  * 用法：usePullRefresh(loadList, options?)
  *   options.top               logo 容器距顶距离(px)，默认 44（首页搜索栏高度）
@@ -22,13 +21,11 @@ export function usePullRefresh(refreshFn, options = {}) {
   const DAMPING = 0.7     // 阻尼系数
   const TOP = typeof options.top === 'number' ? options.top : 44
   const CONTENT_SELECTOR = options.contentSelector || ''
-  const TOTAL_FRAMES = (dragonRefresh.op || 20) - 1
 
   let startY = 0
   let pulling = false
   let distance = 0
   let indicator = null
-  let lottieAnim = null
   let contentEl = null    // 被推下去的主体内容容器
   let contentPrevTransform = ''
   let refreshing = false
@@ -60,30 +57,24 @@ export function usePullRefresh(refreshFn, options = {}) {
     if (indicator) return
     indicator = document.createElement('div')
     indicator.className = 'u-pr-indicator'
-    indicator.setAttribute('data-state', 'idle')  // 创建即空闲：避免 padding 残留露出金龙
+    indicator.setAttribute('data-state', 'idle')  // 创建即空闲：避免 padding 残留露出图标
     indicator.style.top = `${TOP}px`             // 按页面顶部结构定位（首页 44 / 市场 116）
     const box = document.createElement('div')
     box.className = 'u-pr-lottie'
+    const img = document.createElement('img')
+    img.className = 'u-pr-logo'
+    img.src = appLogo
+    img.alt = ''
+    box.appendChild(img)
     indicator.appendChild(box)
     document.body.appendChild(indicator)
-    lottieAnim = lottie.loadAnimation({
-      container: box,
-      renderer: 'svg',
-      loop: false,
-      autoplay: false,
-      animationData: JSON.parse(JSON.stringify(dragonRefresh)),
-    })
   }
 
-  // y = 下拉/展开距离；progress = 0..1 决定 lottie 帧
+  // y = 下拉/展开距离；progress = 0..1（保留参数位，logo 无帧动画）
   function setPull(y, progress) {
     if (indicator) indicator.style.height = `${y}px`
     // 主体内容整体下移 —— 原站"内容被推下去"的视觉效果
     if (contentEl) contentEl.style.transform = y > 0 ? `translateY(${y}px)` : contentPrevTransform
-    if (lottieAnim && typeof progress === 'number') {
-      const f = Math.max(0, Math.min(TOTAL_FRAMES, progress * TOTAL_FRAMES))
-      lottieAnim.goToAndStop(f, true)
-    }
   }
 
   function setState(st) {
@@ -97,7 +88,6 @@ export function usePullRefresh(refreshFn, options = {}) {
   function rebound() {
     if (contentEl) contentEl.style.transition = 'transform .25s ease-out'
     if (indicator) indicator.style.transition = 'height .25s ease-out'
-    if (lottieAnim) { lottieAnim.loop = false; lottieAnim.goToAndStop(0, true) }
     setState('idle')
     setPull(0, 0)
     distance = 0
@@ -115,13 +105,14 @@ export function usePullRefresh(refreshFn, options = {}) {
     pulling = true
     distance = 0
     ensureIndicator()
+    // 新手势开始前先收掉任何残留展开（真实 webview 偶发 touchend 丢失，指示器会悬在半空挡内容）
+    if (state.value !== 'idle') rebound()
     contentEl = findContentEl()
     if (contentEl) {
       contentPrevTransform = contentEl.style.transform || ''
       contentEl.style.transition = 'none'   // 跟手，无回弹延迟
     }
     indicator.style.transition = 'none'
-    if (lottieAnim) { lottieAnim.loop = false; lottieAnim.goToAndStop(0, true) }
   }
 
   function onTouchMove(e) {
@@ -146,8 +137,7 @@ export function usePullRefresh(refreshFn, options = {}) {
     if (distance >= THRESHOLD) {
       refreshing = true
       setPull(THRESHOLD + 34, 1)
-      setState('loading')
-      if (lottieAnim) { lottieAnim.loop = true; lottieAnim.goToAndPlay(0, true) }
+      setState('loading')   // CSS 弹跳动画由 data-state="loading" 触发
       try {
         if (typeof refreshFn === 'function') await refreshFn()
       } catch (err) {
@@ -175,7 +165,6 @@ export function usePullRefresh(refreshFn, options = {}) {
     window.removeEventListener('touchend', onTouchEnd)
     window.removeEventListener('touchcancel', onTouchEnd)
     if (contentEl) contentEl.style.transform = contentPrevTransform
-    if (lottieAnim) { try { lottieAnim.destroy() } catch (e) {} lottieAnim = null }
     if (indicator && indicator.parentNode) indicator.parentNode.removeChild(indicator)
     indicator = null
   })
