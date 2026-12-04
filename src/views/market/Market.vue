@@ -72,11 +72,17 @@
           <span>未退市</span>
         </div>
         <div class="mk-layout" @click="onLayout">
-          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#343434" stroke-width="1.6" stroke-linecap="round">
+          <svg v-if="viewMode === 'list'" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#343434" stroke-width="1.6" stroke-linecap="round">
             <rect x="3" y="4" width="4" height="4" rx="1" />
             <rect x="3" y="12" width="4" height="4" rx="1" />
             <path d="M10 5.5 H17" />
             <path d="M10 13.5 H17" />
+          </svg>
+          <svg v-else viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#343434" stroke-width="1.6" stroke-linecap="round">
+            <rect x="3.5" y="3.5" width="5.4" height="5.4" rx="1.2" />
+            <rect x="11.1" y="3.5" width="5.4" height="5.4" rx="1.2" />
+            <rect x="3.5" y="11.1" width="5.4" height="5.4" rx="1.2" />
+            <rect x="11.1" y="11.1" width="5.4" height="5.4" rx="1.2" />
           </svg>
         </div>
       </div>
@@ -86,39 +92,66 @@
         <span class="th-left">藏品名称 | 发行流通</span>
         <div class="th-right">
           <div class="th-col like-col"></div>
+          <!-- 塞波岛同款双三角箭头：默认下三角黑（降序态），升序时上三角黑 -->
           <div class="th-col price-col" @click="onSort('price')">
             <span>地板价</span>
-            <img class="sort-ic" :src="sortIcon('price')" alt="排序" />
+            <div class="sort-tris">
+              <i class="tri tri-up" :class="{ on: priceAsc }"></i>
+              <i class="tri tri-down" :class="{ on: !priceAsc }"></i>
+            </div>
           </div>
           <div class="th-col num-col" @click="onSort('num')">
             <span>成交量</span>
-            <img class="sort-ic" :src="sortIcon('num')" alt="排序" />
+            <div class="sort-tris">
+              <i class="tri tri-up" :class="{ on: numAsc }"></i>
+              <i class="tri tri-down" :class="{ on: !numAsc }"></i>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 列表（原站行实测：358×52 mb16，图 52×52） -->
-      <div v-if="sortedList.length" class="mk-list">
-        <div v-for="g in sortedList" :key="g.id" class="mk-row" @click="onRow(g)">
-          <img class="row-img" :src="g.listimg" :alt="g.name" />
-          <div class="row-info">
-            <div class="row-name">{{ g.name }}</div>
-            <div class="row-sub">发行{{ g.total_num }} 流通{{ g.flux }}</div>
-          </div>
-          <div class="row-right">
-            <div class="rr-like">
-              <img
-                class="like-ic"
-                :src="g.is_like ? rankLike : rankUnlike"
-                alt="收藏"
-                @click.stop="onLike(g)"
-              />
+      <!-- 列表/卡片双视图（塞波岛实测切换：行式 358×52 mb16 ↔ 两列卡片 168 宽 gap10） -->
+      <template v-if="sortedList.length">
+        <div v-if="viewMode === 'list'" class="mk-list">
+          <div v-for="g in sortedList" :key="g.id" class="mk-row" @click="onRow(g)">
+            <img class="row-img" :src="g.listimg" :alt="g.name" />
+            <div class="row-info">
+              <div class="row-name">{{ g.name }}</div>
+              <div class="row-sub">发行{{ g.total_num }} 流通{{ g.flux }}</div>
             </div>
-            <div class="rr-price">{{ priceText(g) }}</div>
-            <div class="rr-num">{{ g.deal_num }}</div>
+            <div class="row-right">
+              <div class="rr-like">
+                <img
+                  class="like-ic"
+                  :src="g.is_like ? rankLike : rankUnlike"
+                  alt="收藏"
+                  @click.stop="onLike(g)"
+                />
+              </div>
+              <div class="rr-price">{{ priceText(g) }}</div>
+              <div class="rr-num">{{ g.deal_num }}</div>
+            </div>
           </div>
         </div>
-      </div>
+
+        <!-- 卡片视图（塞波岛卡片实测：图 168×218 圆角12 + 星标右上 26；名称 14/700；发行流通 10px；¥12px+价格 16/700） -->
+        <div v-else class="mk-grid">
+          <div v-for="g in sortedList" :key="g.id" class="mg-card" @click="onRow(g)">
+            <div class="mg-imgwrap">
+              <img class="mg-img" :src="g.listimg" :alt="g.name" />
+              <div class="mg-like" @click.stop="onLike(g)">
+                <img class="mg-like-ic" :src="g.is_like ? rankLike : rankUnlike" alt="收藏" />
+              </div>
+            </div>
+            <div class="mg-name">{{ g.name }}</div>
+            <div class="mg-sub">发行{{ g.total_num }} 流通{{ g.flux }}</div>
+            <div class="mg-price-row">
+              <span class="mg-yen">¥</span>
+              <span class="mg-price">{{ g.is_out === 1 ? '--' : g.min_price }}</span>
+            </div>
+          </div>
+        </div>
+      </template>
 
       <!-- 空状态（原站 mescroll 空态：仅无数据时显示 盒子插画 + 文案） -->
       <div v-else class="mk-empty">
@@ -143,7 +176,6 @@ import { usePullRefresh } from '@/composables/usePullRefresh'
 import { getMarketList, getSeries } from '@/api'
 import rankLike from '@/assets/images/market/rank_like.png'
 import rankUnlike from '@/assets/images/market/rank_unlike.png'
-import sortDefault from '@/assets/images/market/sort_default.png'
 import emptyBox from '@/assets/images/market/empty_box.png'
 import emptyBoxDark from '@/assets/images/home/search-empty.png'
 import heroBg from '@/assets/images/market/hero_bg.png'
@@ -177,6 +209,8 @@ const sortKey = ref('')
 const sortAsc = ref(false)
 /** 未退市开关（塞波岛 search-row 右侧；开启后隐藏无挂单藏品） */
 const delistOnly = ref(false)
+/** 视图模式（塞波岛同款：list 行式 / grid 两列卡片） */
+const viewMode = ref('list')
 /** 市场类型（塞波岛系列行左侧：藏品 / 盲盒切换） */
 const kindName = ref('藏品')
 const kindList = ['藏品', '盲盒']
@@ -201,14 +235,10 @@ const sortedList = computed(() => {
 })
 
 function priceText(g) {
-  // 原站实测：is_out=1（无挂单）时地板价显示 '--'
+  // 塞波岛实测：无挂单显示 '--'；有价显示两位小数、无 ¥ 前缀（如 199.00）
   if (g.is_out === 1) return '--'
-  return `¥${g.min_price}`
-}
-
-function sortIcon(key) {
-  // 当前统一为默认排序图标（原站 sort_default.png）
-  return sortDefault
+  const n = Number(g.min_price)
+  return isNaN(n) ? String(g.min_price) : n.toFixed(2)
 }
 
 function showToast(text) {
@@ -260,17 +290,23 @@ function onDelist() {
 }
 
 function onLayout() {
-  showToast('布局切换将在后续任务中实现')
+  // 塞波岛同款：列表视图 ↔ 卡片视图
+  viewMode.value = viewMode.value === 'list' ? 'grid' : 'list'
 }
 
 function onSort(key) {
+  // 塞波岛实测：首次点击为升序（上三角变黑），再点回降序（下三角变黑）
   if (sortKey.value === key) {
     sortAsc.value = !sortAsc.value
   } else {
     sortKey.value = key
-    sortAsc.value = false
+    sortAsc.value = true
   }
 }
+
+/** 地板价/成交量升序状态（决定上/下三角哪个变黑；默认降序态：下三角黑） */
+const priceAsc = computed(() => sortKey.value === 'price' && sortAsc.value)
+const numAsc = computed(() => sortKey.value === 'num' && sortAsc.value)
 
 function onLike(g) {
   liked.value[g.id] = !liked.value[g.id]
@@ -637,7 +673,7 @@ function onTabSwitch(item) {
 }
 
 .th-left {
-  font-size: 12px;
+  font-size: 13px;
   color: #999999;
 }
 
@@ -646,29 +682,61 @@ function onTabSwitch(item) {
   align-items: center;
 }
 
+/* 塞波岛实测：地板价排序按钮 = 上下两个实心三角（可见约 5×10，间隙 2px），
+   灰 #666 / 黑 #1F1F1F；默认下三角黑（降序态），升序时上三角黑 */
 .th-col {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
+  justify-content: center;
+  gap: 2px;
   font-size: 12px;
   color: #999999;
   cursor: pointer;
 }
 
 .like-col {
-  width: 36px;
+  width: 47px;
 }
 
-.price-col,
+/* 塞波岛实测：价格列 [224,293] 居中，成交列 [305,360] 居中，中间 12px 间隙 */
+.price-col {
+  width: 69px;
+  margin-right: 12px;
+}
+
 .num-col {
-  width: 72px;
+  width: 55px;
+  font-size: 13px;
 }
 
-.sort-ic {
-  width: 6px;
-  height: 8px;
-  object-fit: contain;
+.sort-tris {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.tri {
+  width: 0;
+  height: 0;
+  border-left: 2.5px solid transparent;
+  border-right: 2.5px solid transparent;
+}
+
+.tri-up {
+  border-bottom: 4px solid #666666;
+}
+
+.tri-up.on {
+  border-bottom-color: #1f1f1f;
+}
+
+.tri-down {
+  border-top: 4px solid #666666;
+}
+
+.tri-down.on {
+  border-top-color: #1f1f1f;
 }
 
 /* 列表：mt19，行 358×52 mb16 */
@@ -732,26 +800,111 @@ function onTabSwitch(item) {
 }
 
 .like-ic {
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
   object-fit: contain;
   cursor: pointer;
 }
 
+/* 塞波岛实测：价格列中心 258.5、成交列中心 332.5（固定列宽居中对齐） */
 .rr-price {
-  width: 72px;
-  text-align: right;
+  width: 69px;
+  margin-right: 12px;
+  text-align: center;
   font-size: 16px;
   font-weight: 500;
   color: var(--t-fg-323232);
 }
 
 .rr-num {
-  width: 72px;
-  text-align: right;
+  width: 54px;
+  text-align: center;
   font-size: 16px;
   font-weight: 500;
   color: var(--t-fg-323232);
+}
+
+/* 卡片视图（塞波岛像素实测：两列 168 宽 gap10，图 168×165 近正方 圆角12，星标 26 右上 10/10） */
+.mk-grid {
+  margin-top: 19px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  row-gap: 20px;
+}
+
+.mg-card {
+  width: 168px;
+  cursor: pointer;
+}
+
+.mg-imgwrap {
+  position: relative;
+}
+
+.mg-img {
+  display: block;
+  width: 168px;
+  height: 165px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.mg-like {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 15px;
+  height: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.mg-like-ic {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+}
+
+.mg-name {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--t-fg-333);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mg-sub {
+  margin-top: 5px;
+  font-size: 10px;
+  color: var(--t-fg-999);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mg-price-row {
+  margin-top: 6px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+}
+
+.mg-yen {
+  font-size: 12px;
+  color: var(--t-fg-1e1e1e);
+  margin-right: 2px;
+}
+
+.mg-price {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--t-fg-1e1e1e);
 }
 
 /* 空状态：盒子插画 + 文案 */

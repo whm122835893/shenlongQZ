@@ -6,8 +6,14 @@
         <img class="back-ic" :src="backWhite" alt="返回" />
       </div>
       <div v-if="navTitle" class="nav-page-title">{{ navTitle }}</div>
+      <!-- 关注星标（塞波岛：头图右上角、与返回键同一水平线） -->
+      <div class="nav-star" @click="followed = !followed">
+        <img class="nav-star-ic" :class="{ on: followed, dark: scrollTop < 120 }" :src="followed ? rankLike : rankUnlike" alt="关注" />
+      </div>
     </div>
 
+    <!-- 主体内容（下拉刷新整体下移：头图+tabs+列表；导航栏与底部操作栏为 fixed 不参与） -->
+    <div class="mgl-body">
     <!-- 头图区（原站 .img_box：307px 高，背景模糊图 + 白底圆角卡片） -->
     <div class="img-box">
       <div class="circle-box" :style="detail.main_image ? { backgroundImage: 'url(' + detail.main_image + ')' } : {}"></div>
@@ -172,6 +178,7 @@
         <img class="empty-img" :src="emptySearch" alt="空" />
       </div>
     </template>
+    </div>
 
     <!-- 底部操作栏（原站实测：寄售有挂单 → 批量下单+快捷下单；寄售空/成交 → 无或快捷下单；
          求购 Tab → 求购按钮；委托 Tab → 委托按钮；成交 Tab → 无按钮） -->
@@ -201,6 +208,8 @@ import {
   getAfficheListBySearch,
 } from '@/api'
 import backWhite from '@/assets/images/common/back_white.png'
+import rankLike from '@/assets/images/market/rank_like.png'
+import rankUnlike from '@/assets/images/market/rank_unlike.png'
 import iconLock from '@/assets/images/market/icon_lock.png'
 import marketEmpty from '@/assets/images/market/market-empty.png'
 import emptySearch from '@/assets/images/market/empty_search.png'
@@ -214,6 +223,7 @@ const mainTab = ref('挂单列表')
 const subTab = ref('寄售')
 
 const detail = ref({})
+const followed = ref(false) // 关注星标（本地态）
 const sellList = ref([])
 const begList = ref([])
 const prepayList = ref([])
@@ -338,7 +348,7 @@ onMounted(() => {
 })
 
 // 下拉刷新（原站 mescroll：藏品挂单列表可下拉重新加载）
-usePullRefresh(loadDetail)
+usePullRefresh(loadDetail, { top: 0, contentSelector: '.mgl-body' })
 
 /* 同路由仅 query 变化时（vue-router 复用组件实例）重新加载，模拟原站新页面行为 */
 watch(
@@ -407,6 +417,7 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
+  overflow: hidden; /* 裁掉 blur 溢出边界的部分 */
 }
 .circle-box {
   position: absolute;
@@ -418,23 +429,63 @@ onUnmounted(() => {
   background-size: 100% 100%;
   background-repeat: no-repeat;
   filter: blur(4px);
-  -webkit-mask-image: linear-gradient(180deg, #fff 60%, transparent 90%);
-  mask-image: linear-gradient(180deg, #fff 60%, transparent 90%);
+  transform: translateZ(0);
 }
+
+/* 渐隐叠加层：与原 mask（60%→90%）完全相同的梯度，仅改成独立白层，避开 iOS 渲染 bug */
+.img-box::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 307px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 60%, #fff 90%);
+  z-index: 1;
+  pointer-events: none;
+}
+/* 塞波岛 .pro_img 实测：112×112、border 5px 半透明白、圆角17、右下淡阴影 */
 .img-card {
   position: relative;
   z-index: 2;
-  padding: 5px;
-  background: var(--t-bg-fff);
-  width: 131px;
-  height: 131px;
-  border-radius: 20px;
+  width: 112px;
+  height: 112px;
+  border: 5px solid rgba(255, 255, 255, 0.5);
+  border-radius: 17px;
+  overflow: hidden;
   box-sizing: border-box;
+  box-shadow: rgba(51, 51, 102, 0.1) 4px 4px 3px 0px;
+}
+
+/* 关注星标：头图右上角，与返回键同一水平线；未关注+深色头图 → 白色，其余原色 */
+.nav-star {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.nav-star-ic {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nav-star-ic.on {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15));
+}
+
+.nav-star-ic.dark:not(.on) {
+  filter: brightness(0) invert(1) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
 }
 .img-inner {
-  width: 119px;
-  height: 119px;
-  border-radius: 20px;
+  display: block;
+  width: 102px;
+  height: 102px;
   object-fit: cover;
 }
 .goods-name {
