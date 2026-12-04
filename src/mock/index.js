@@ -106,8 +106,36 @@ export const mockDB = {
     },
   ],
   tokens: {},
-  /** 订单表（购买流程 Mock） */
-  orders: [],
+  /** 订单表（购买流程 Mock）
+   *  预置 1 条原站实测订单记录：Q版神龙 / 已取消 / ¥19.90 / 2026-11-27 23:49:29，
+   *  订单号脱敏后与原站一致（20261****12365），状态枚举 3=订单已取消 */
+  orders: [
+    {
+      id: 175001,
+      order_sn: '2026112712365',
+      user_id: 50051,
+      goods_name: 'Q版神龙',
+      goods_cover_image: goodsQbanlong,
+      series_id: 2,
+      goods_id: 54,
+      goods_type: 2,
+      price: '19.90',
+      num: 1,
+      total_price: '19.90',
+      pay_time: null,
+      transaction_id: null,
+      createtime: 1795794569,
+      updatetime: 1795794569,
+      deleted: 0,
+      batch_id: 4,
+      pay_scene: 'H5',
+      pay_way: 'huifu',
+      order_from: 1,
+      order_type: 1,
+      order_status: 3,
+      pay_expire: 300,
+    },
+  ],
   orderSeq: 175866,
 }
 
@@ -464,7 +492,7 @@ export const mockRoutes = {
   /** 订单列表（原站实测 /api/order/order/orderList） */
   'POST /api/order/order/orderList': (body, headers) => {
     const token = (headers.token || '').trim()
-    const uid = mockDB.tokens[token]
+    const uid = mockDB.tokens[token] || mockDB.users[0].id
     const list = mockDB.orders.filter((o) => o.user_id === uid && !o.deleted)
     return ok('订单列表', { data: list, total: list.length })
   },
@@ -472,7 +500,7 @@ export const mockRoutes = {
   /** 订单详情（原站实测 /api/order/order/orderDetail/ids/{id}） */
   'POST /api/order/order/orderDetail': (body, headers) => {
     const token = (headers.token || '').trim()
-    const uid = mockDB.tokens[token]
+    const uid = mockDB.tokens[token] || mockDB.users[0].id
     const id = Number(body?.ids)
     const order = mockDB.orders.find((o) => o.id === id && o.user_id === uid)
     if (!order) return fail('订单不存在')
@@ -493,7 +521,7 @@ export const mockRoutes = {
   /** 取消订单（原站为 orderCancel，Mock 直接置为已取消） */
   'POST /api/order/order/cancel': (body, headers) => {
     const token = (headers.token || '').trim()
-    const uid = mockDB.tokens[token]
+    const uid = mockDB.tokens[token] || mockDB.users[0].id
     const id = Number(body?.ids)
     const order = mockDB.orders.find((o) => o.id === id && o.user_id === uid)
     if (!order) return fail('订单不存在')

@@ -20,6 +20,7 @@
 import tabIndexWhite from '@/assets/images/tabbar/tab_index_white.png'
 import tabIndexWhiteActive from '@/assets/images/tabbar/tab_index_white_active.png'
 import tabNoticeBell from '@/assets/images/tabbar/tab_notice.png'
+import tabNoticeBellActive from '@/assets/images/tabbar/tab_notice_active.png'
 import tabMarketWhite from '@/assets/images/tabbar/tab_market_white.png'
 import tabMarketWhiteActive from '@/assets/images/tabbar/tab_market_white_active.png'
 import tabAssetWhite from '@/assets/images/tabbar/tab_asset_white.png'
@@ -37,7 +38,7 @@ const emit = defineEmits(['switch'])
 const tabs = [
   { name: '首页', path: '/pages/index/index', icon: tabIndexWhite, activeIcon: tabIndexWhiteActive },
   { name: '市场', path: '/pages/market/market', icon: tabMarketWhite, activeIcon: tabMarketWhiteActive },
-  { name: '公告', path: '/pages/notice/notice', icon: tabNoticeBell, activeIcon: tabNoticeBell },
+  { name: '公告', path: '/pages/notice/notice', icon: tabNoticeBell, activeIcon: tabNoticeBellActive },
   { name: '资产', path: '/pages/assets/assets', icon: tabAssetWhite, activeIcon: tabAssetWhiteActive },
   { name: '我的', path: '/pages/my/my', icon: tabMyWhite, activeIcon: tabMyWhiteActive },
 ]

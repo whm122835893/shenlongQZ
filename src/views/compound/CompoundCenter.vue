@@ -29,8 +29,8 @@
         </div>
         <div class="cc-strip" @click.stop="onStatus(act)">
           <span class="cc-status" :class="{ off: !isActive(act) }">{{ statusTextOf(act) }}</span>
-          <svg class="cc-arrow" viewBox="0 0 8 14" width="8" height="13" fill="none" stroke="#cccccc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M1 1 L7 7 L1 13" />
+          <svg class="cc-arrow" viewBox="0 0 14 14" width="14" height="14">
+            <path d="M5 2.5 L9.5 7 L5 11.5" fill="none" stroke="#cccccc" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </div>
       </div>
@@ -64,9 +64,9 @@ function timeRangeOf(act) {
   return `${fmt(act.real_start_time)} - ${fmt(act.real_end_time)}`
 }
 
-/** 状态：未开始=活动未开始，进行中=活动进行中 · 参与合成，已结束=活动已结束 */
+/** 状态文案与列表页统一：未开始=活动倒计时，进行中=活动进行中 · 参与合成，已结束=活动已结束 */
 function statusTextOf(act) {
-  if (now.value < act.real_start_time) return '活动未开始 · 倒计时'
+  if (now.value < act.real_start_time) return '活动倒计时'
   if (now.value > act.real_end_time) return '活动已结束'
   return '活动进行中 · 参与合成'
 }
@@ -156,9 +156,9 @@ function onStatus(act) {
   padding: 59px 16px 0;
 }
 
-/* 卡片：灰底（白页上的灰卡，颜色保留本站），圆角 8，上下两段 */
+/* 卡片：灰底（与合成列表页统一 #F8F8F8），圆角 8，上下两段 */
 .cc-card {
-  background: var(--t-bg-f5f6f7);
+  background: var(--t-bg-f8f8f8);
   border-radius: 8px;
   overflow: hidden;
   margin-bottom: 10px;
@@ -190,7 +190,7 @@ function onStatus(act) {
 .cc-name {
   font-size: 15px;
   font-weight: 600;
-  color: var(--t-fg-1a1a1a);
+  color: var(--t-fg-161616);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -199,14 +199,14 @@ function onStatus(act) {
 .cc-time {
   margin-top: 6px;
   font-size: 12px;
-  color: var(--t-fg-4a4a4a);
+  color: #a4a4a4;
 }
 
-/* 底部状态条：37px，上分隔线 + 状态文字 + 右箭头（对齐塞波岛版式） */
+/* 底部状态条：37px，上分隔线（与列表页统一 #ededed）+ 状态文字 + 右箭头 */
 .cc-strip {
   height: 37px;
   box-sizing: border-box;
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  border-top: 1px solid #ededed;
   padding: 0 12px;
   display: flex;
   align-items: center;
@@ -217,7 +217,7 @@ function onStatus(act) {
   border-top-color: rgba(255, 255, 255, 0.08);
 }
 
-/* 状态文字：进行中用本站黄 #FBC72B；未开始/已结束灰 #999 */
+/* 状态文字：进行中用本站黄 #FBC72B；未开始/已结束灰（与列表页统一 #a4a4a4） */
 .cc-status {
   font-size: 13px;
   font-weight: 600;
@@ -225,7 +225,7 @@ function onStatus(act) {
 }
 
 .cc-status.off {
-  color: #999999;
+  color: #a4a4a4;
   font-weight: 400;
 }
 

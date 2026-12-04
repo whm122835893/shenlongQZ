@@ -271,7 +271,7 @@ function onMenu(m) {
   // 原站金刚区实测：直接用菜单自带的 path 跳转（mock 里已记录原站真实路径）
   // 路径与本地路由名有差异的，逐项映射到本地已实现的页面
   const map = {
-    '活动入口': '/pages/compound/index',       // 原站 compound/index
+    '活动入口': '/pages/compound/compound',    // 合成活动统一入口（原 compound/index 已合并）
     '抽奖转盘': '/pages/lottery/lottery1',     // 原站 lottery?id=1 → 本地转盘页
     '邀请好友': '/pages/invitation/invitation',
     '每日签到': '/pages/sign/index',
@@ -296,7 +296,7 @@ function onTabSwitch(item) {
   if (item.path === '/pages/index/index') return
   // 已实现页面真实跳转；其余 tab 待实现
   if (item.path === '/pages/compound/index') {
-    router.push({ path: '/pages/compound/index' })
+    router.push({ path: '/pages/compound/compound' })
     return
   }
   if (item.path === '/pages/market/market') {

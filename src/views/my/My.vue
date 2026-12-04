@@ -163,13 +163,28 @@ const walletShort = computed(() => userInfo.value.walletaddr)
 const orderTabs = ['数藏订单', '秒转订单', '实物订单']
 const orderTab = ref('数藏订单')
 
-// 路径均取自原站实测点击跳转；订单卡片4入口跳订单列表并按 current 切主 tab
-const orderGrid = [
-  { name: '藏品', icon: iconCollection, path: '/pages/order/list?current=0' },
-  { name: '合成', icon: iconBlink, path: '/pages/order/list?current=1' },
-  { name: '寄售', icon: iconResell, path: '/pages/order/list?current=4' },
-  { name: '全部', icon: iconAll, path: '/pages/order/list?current=0' },
-]
+// 原站实测 orderIconMap：图标行随订单 tab 切换；秒转/实物订单除求购外全部指向空占位页
+const ORDER_GRID_MAP = {
+  数藏订单: [
+    { name: '藏品', icon: iconCollection, path: '/pages/order/list?current=0' },
+    { name: '合成', icon: iconBlink, path: '/pages/order/list?current=1' },
+    { name: '寄售', icon: iconResell, path: '/pages/order/list?current=4' },
+    { name: '全部', icon: iconAll, path: '/pages/order/list?current=0' },
+  ],
+  秒转订单: [
+    { name: '购买', icon: iconCollection, path: '/pages/my/empty' },
+    { name: '寄售', icon: iconBlink, path: '/pages/my/empty' },
+    { name: '求购', icon: iconResell, path: '/pages/order/beg/list' },
+    { name: '全部', icon: iconAll, path: '/pages/my/empty' },
+  ],
+  实物订单: [
+    { name: '购买', icon: iconCollection, path: '/pages/my/empty' },
+    { name: '托管', icon: iconBlink, path: '/pages/my/empty' },
+    { name: '寄售', icon: iconResell, path: '/pages/my/empty' },
+    { name: '全部', icon: iconAll, path: '/pages/my/empty' },
+  ],
+}
+const orderGrid = computed(() => ORDER_GRID_MAP[orderTab.value] || ORDER_GRID_MAP['数藏订单'])
 
 const funcGrid = [
   { name: '我的钱包', icon: iconWallet, path: '/pages/wallet/wallet' },
@@ -227,7 +242,7 @@ function copyAddress() {
 function onTabSwitch(item) {
   if (item.path === '/pages/my/my') return
   // 已实现页面真实跳转；其余 tab 待实现
-  if (['/pages/index/index', '/pages/compound/index', '/pages/market/market', '/pages/assets/assets'].includes(item.path)) {
+  if (['/pages/index/index', '/pages/compound/compound', '/pages/market/market', '/pages/assets/assets'].includes(item.path)) {
     router.push({ path: item.path })
     return
   }

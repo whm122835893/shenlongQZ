@@ -1,55 +1,83 @@
 <template>
   <div class="mk-page">
-    <!-- 顶部市场类型 Tab（原站 market-tab 实测：fixed h71 padding 31 16 0） -->
+    <!-- 顶部市场类型 Tab（塞波岛专辑横幅卡样式：选中黄底图+当前专辑徽章，未选中灰卡；右侧今日热榜入口） -->
     <div class="mk-topbar">
-      <div
-        v-for="t in marketTabs"
-        :key="t.name"
-        class="mt-item"
-        :class="{ active: topTab === t.name }"
-        @click="onTopTab(t.name)"
-      >
-        <span class="mt-text">{{ t.name }}</span>
-        <div v-if="topTab === t.name" class="mt-line"></div>
+      <div class="mt-scroll">
+        <div
+          v-for="t in marketTabs"
+          :key="t.name"
+          class="mt-card"
+          :class="{ active: topTab === t.name }"
+          @click="onTopTab(t.name)"
+        >
+          <img v-if="topTab === t.name" class="mt-card-bg" :src="heroBg" alt="" />
+          <img v-if="topTab === t.name" class="mt-card-badge" :src="heroBadge" alt="当前专辑" />
+          <span class="mt-card-text">{{ t.name }}</span>
+        </div>
+      </div>
+      <div class="mk-rank" role="button" @click.stop="onRank()">
+        <img :src="rankEntry" alt="今日热榜" draggable="false" />
       </div>
     </div>
 
-    <!-- 系列 Tab（原站 me-tabs 实测：fixed y78 h38 白底，badge + tab-item） -->
+    <!-- 系列 Tab（塞波岛样式：左侧「藏品▼」类型切换 + 右侧胶囊横滚，badge + tab-item） -->
     <div class="mk-series">
-      <div
-        v-for="s in seriesTabs"
-        :key="s.id"
-        class="ms-col"
-        :class="{ wide: s.name.length > 2 }"
-        @click="onSeries(s)"
-      >
-        <div class="ms-badge-row">
-          <span class="ms-badge">推荐</span>
+      <div class="mk-kind" @click="kindOpen = !kindOpen">
+        <div class="kind-row">
+          <span class="kind-text">{{ kindName }}</span>
+          <svg class="kind-caret" :class="{ open: kindOpen }" viewBox="0 0 10 6" width="9" height="6">
+            <path d="M1 1 L5 5 L9 1" fill="none" stroke="#666" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
         </div>
-        <div class="ms-item" :class="{ active: seriesId === s.id }">{{ s.name }}</div>
+      </div>
+      <div class="ms-scroll">
+        <div
+          v-for="s in seriesTabs"
+          :key="s.id"
+          class="ms-col"
+          @click="onSeries(s)"
+        >
+          <div class="ms-item" :class="{ active: seriesId === s.id }">{{ s.name }}</div>
+        </div>
+      </div>
+      <!-- 下拉浮层：藏品 / 盲盒 -->
+      <div v-if="kindOpen" class="kind-mask" @click="kindOpen = false"></div>
+      <div v-if="kindOpen" class="kind-pop">
+        <div
+          v-for="k in kindList"
+          :key="k"
+          class="kind-opt"
+          :class="{ on: kindName === k }"
+          @click="onKind(k)"
+        >
+          {{ k }}
+          <svg v-if="kindName === k" viewBox="0 0 12 10" width="10" height="8"><path d="M1 5 L4.5 8.5 L11 1" fill="none" stroke="#2F6BFF" stroke-width="1.6" stroke-linecap="round" /></svg>
+        </div>
       </div>
     </div>
 
     <!-- 内容区（原站 content-box：padding 0 16px 54px，起点 y122） -->
     <div class="mk-content">
-      <!-- 搜索框：358×41 #F8F8F8 -->
-      <div class="mk-search">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#898989" stroke-width="2" stroke-linecap="round">
-          <circle cx="11" cy="11" r="7" />
-          <path d="M16.5 16.5 L21 21" />
-        </svg>
-        <span class="mk-search-ph">输入藏品关键词</span>
-      </div>
-
-      <!-- 筛选行：全部份数 / 全部价格 -->
-      <div class="mk-filters">
-        <div class="flter" @click="onFilter('份数')">
-          <span>全部份数</span>
-          <svg viewBox="0 0 10 6" width="6" height="6"><path d="M1 1 L5 5 L9 1" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round" /></svg>
+      <!-- 搜索行（塞波岛样式：白底胶囊 34h 圆角17 边框 #E6E8EE + 未退市 + 布局切换） -->
+      <div class="mk-search-row">
+        <div class="mk-search">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#8B93A7" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M16.5 16.5 L21 21" />
+          </svg>
+          <span class="mk-search-ph">搜索关键词...</span>
         </div>
-        <div class="flter" @click="onFilter('价格')">
-          <span>全部价格</span>
-          <svg viewBox="0 0 10 6" width="6" height="6"><path d="M1 1 L5 5 L9 1" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round" /></svg>
+        <div class="mk-delist" @click="onDelist">
+          <span class="delist-dot" :class="{ on: delistOnly }"></span>
+          <span>未退市</span>
+        </div>
+        <div class="mk-layout" @click="onLayout">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#343434" stroke-width="1.6" stroke-linecap="round">
+            <rect x="3" y="4" width="4" height="4" rx="1" />
+            <rect x="3" y="12" width="4" height="4" rx="1" />
+            <path d="M10 5.5 H17" />
+            <path d="M10 13.5 H17" />
+          </svg>
         </div>
       </div>
 
@@ -75,7 +103,7 @@
           <img class="row-img" :src="g.listimg" :alt="g.name" />
           <div class="row-info">
             <div class="row-name">{{ g.name }}</div>
-            <div class="row-sub">发行{{ g.total_num }}/流通{{ g.flux }}</div>
+            <div class="row-sub">发行{{ g.total_num }} 流通{{ g.flux }}</div>
           </div>
           <div class="row-right">
             <div class="rr-like">
@@ -118,6 +146,9 @@ import rankUnlike from '@/assets/images/market/rank_unlike.png'
 import sortDefault from '@/assets/images/market/sort_default.png'
 import emptyBox from '@/assets/images/market/empty_box.png'
 import emptyBoxDark from '@/assets/images/home/search-empty.png'
+import heroBg from '@/assets/images/market/hero_bg.png'
+import heroBadge from '@/assets/images/market/hero_badge.png'
+import rankEntry from '@/assets/images/market/rank_entry.png'
 
 const router = useRouter()
 const toast = ref('')
@@ -144,9 +175,22 @@ const list = ref([])
 const liked = ref({})
 const sortKey = ref('')
 const sortAsc = ref(false)
+/** 未退市开关（塞波岛 search-row 右侧；开启后隐藏无挂单藏品） */
+const delistOnly = ref(false)
+/** 市场类型（塞波岛系列行左侧：藏品 / 盲盒切换） */
+const kindName = ref('藏品')
+const kindList = ['藏品', '盲盒']
+const kindOpen = ref(false)
+
+function onKind(name) {
+  kindName.value = name
+  kindOpen.value = false
+  if (name === '盲盒') showToast('盲盒市场暂未开放') // [假设] 暂无盲盒列表数据，显示空态
+}
 
 const sortedList = computed(() => {
-  const arr = [...list.value]
+  let arr = kindName.value === '盲盒' ? [] : [...list.value]
+  if (delistOnly.value) arr = arr.filter((g) => g.is_out !== 1)
   if (!sortKey.value) return arr
   const key = sortKey.value === 'price' ? 'min_price' : 'deal_num'
   return arr.sort((a, b) => {
@@ -185,7 +229,7 @@ async function loadList() {
 
 // 下拉刷新：与原站一致——顶部两类 Tab 不动，内容区整体下移露出金龙 lottie，松手重新拉列表
 // top:116 = 顶部Tab(71)与系列Tab(78~116)之和；contentSelector 指定下移的内容区
-usePullRefresh(loadList, { top: 116, contentSelector: '.mk-content' })
+usePullRefresh(loadList, { top: 133, contentSelector: '.mk-content' })
 
 onMounted(async () => {
   await loadList()
@@ -210,8 +254,13 @@ function onSeries(s) {
   showToast(`已切换系列「${s.name}」`)
 }
 
-function onFilter() {
-  showToast('筛选面板将在后续任务中实现')
+function onDelist() {
+  delistOnly.value = !delistOnly.value
+  showToast(delistOnly.value ? '已开启未退市筛选' : '已关闭未退市筛选')
+}
+
+function onLayout() {
+  showToast('布局切换将在后续任务中实现')
 }
 
 function onSort(key) {
@@ -235,11 +284,15 @@ function onRow(g) {
   })
 }
 
+function onRank() {
+  router.push({ path: '/pages/leaderboard/leaderboard' })
+}
+
 function onTabSwitch(item) {
   if (item.path === '/pages/market/market') return
   // 已实现页面真实跳转，其余提示
-  if (item.path === '/pages/compound/index') {
-    router.push({ path: '/pages/compound/index' })
+  if (item.path === '/pages/compound/compound') {
+    router.push({ path: '/pages/compound/compound' })
     return
   }
   if (item.path === '/pages/index/index') {
@@ -265,7 +318,9 @@ function onTabSwitch(item) {
   background: var(--t-bg-fff);
 }
 
-/* 顶部 Tab：fixed h71，padding 31 16 0；item 16px，选中 #161616/600，未选 #B6B6B6 */
+/* 顶部 Tab（塞波岛专辑卡样式）：fixed 高82（上留14 + 卡68），卡 150×68 圆角 8/14/14/12，
+   选中：黄渐变底图 cover + 「当前专辑」徽章 62×29 贴左上 + 文字 15px/700 #1A1A1A 左下；
+   未选中：灰卡 #F5F6F8 + 文字 #8B93A7 */
 .mk-topbar {
   position: fixed;
   top: 0;
@@ -273,54 +328,118 @@ function onTabSwitch(item) {
   transform: translateX(-50%);
   width: 100%;
   max-width: 480px;
-  height: 71px;
-  padding: 31px 16px 0;
+  height: 82px;
+  padding: 14px 12px 0;
   box-sizing: border-box;
   background: var(--t-bg-fff);
   display: flex;
-  align-items: flex-start;
+  overflow-x: auto;
+  scrollbar-width: none;
   z-index: 30;
 }
 
-.mt-item {
-  position: relative;
+.mk-topbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 横滚卡区：flex 1，右侧固定今日热榜入口（塞波岛 34×39，ml6 垂直居中） */
+.mt-scroll {
+  flex: 1;
+  min-width: 0;
   display: flex;
-  flex-direction: column;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mt-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.mk-rank {
+  flex: none;
+  width: 34px;
+  height: 39px;
+  align-self: center;
+  margin-left: 6px;
+  cursor: pointer;
+  display: flex;
   align-items: center;
-  margin-right: 26px;
-  padding-bottom: 15px;
+}
+
+.mk-rank img {
+  width: 34px;
+  height: 39px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .mk-rank {
+  filter: invert(1);
+}
+
+.mt-card {
+  position: relative;
+  flex: none;
+  min-width: 84px;
+  height: 68px;
+  margin-right: 8px;
+  border-radius: 8px 14px 14px 12px;
+  /* 未选中：半透明浅灰白渐变（塞波岛实测 rgba(241,243,247,.72)→白） */
+  background: linear-gradient(180deg, rgba(241, 243, 247, 0.72), rgba(255, 255, 255, 0.72));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: width 0.25s ease;
   cursor: pointer;
 }
 
-.mt-text {
-  font-size: 16px;
-  line-height: 16px;
-  font-weight: 400;
-  color: #b6b6b6;
+/* 选中：撑开 150（塞波岛机制：徽章/黄底图/宽度跟随选中卡） */
+.mt-card.active {
+  width: 150px;
+  min-width: 150px;
+  background: none;
 }
 
-.mt-item.active .mt-text {
-  font-weight: 600;
-  color: var(--t-fg-161616);
-}
-
-/* 下划线 28×3 圆角2 #FCC843，位于 item 底部 */
-.mt-line {
+.mt-card-bg {
   position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 28px;
-  height: 3px;
-  border-radius: 2px;
-  background: #fcc843;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px 14px 14px 12px;
 }
 
-/* 系列 Tab：fixed y71 h51（与顶栏 0-71 无缝拼接、下沿盖住内容起点 122，滚动时内容不会从缝里透出）；
-   内部 padding-top 7 保持原视觉：badge 24×11 #FCC843 fs8；tab-item h26 12px */
+.mt-card-badge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 62px;
+  height: 29px;
+}
+
+/* 未选中：14px/500 深灰字，flex 居中；选中：15px/700 黑字绝对定位左下（塞波岛） */
+.mt-card-text {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #333;
+  white-space: nowrap;
+}
+
+.mt-card.active .mt-card-text {
+  position: absolute;
+  left: 10px;
+  bottom: 7px;
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+/* 系列 Tab：fixed y82 h51（与顶栏 0-82 无缝拼接）；左侧类型切换 + 右侧胶囊横滚 */
 .mk-series {
   position: fixed;
-  top: 71px;
+  top: 82px;
   left: 50%;
   transform: translateX(-50%);
   width: 100%;
@@ -328,106 +447,183 @@ function onTabSwitch(item) {
   height: 51px;
   background: var(--t-bg-fff);
   display: flex;
-  padding: 7px 15px 0;
+  align-items: center;
+  padding: 0 15px;
   box-sizing: border-box;
-  overflow-x: auto;
-  scrollbar-width: none;
   z-index: 29;
 }
 
-.mk-series::-webkit-scrollbar {
+.ms-scroll {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ms-scroll::-webkit-scrollbar {
   display: none;
 }
 
-.ms-col {
-  width: 40px;
-  margin-right: 9px;
+/* 类型切换（塞波岛样式：「藏品」14px/700 #222 + ▼ 9px #666） */
+.mk-kind {
+  flex: none;
+  margin-right: 10px;
+  cursor: pointer;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+}
+
+.kind-row {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.kind-text {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-text);
+  white-space: nowrap;
+}
+
+.kind-caret path {
+  stroke: var(--c-text-2);
+}
+
+.kind-caret {
+  transition: transform 0.2s;
+}
+
+.kind-caret.open {
+  transform: rotate(180deg);
+}
+
+.kind-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+.kind-pop {
+  position: absolute;
+  top: 41px;
+  left: 0;
+  min-width: 92px;
+  background: var(--c-bg-card);
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  padding: 4px 0;
+  z-index: 2;
+}
+
+.kind-opt {
+  padding: 9px 14px;
+  font-size: 13px;
+  color: var(--c-text-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.ms-col.wide {
-  width: 64px;
+.kind-opt.on {
+  color: #2f6bff;
+  font-weight: 700;
 }
 
-.ms-badge-row {
-  height: 12px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-end;
-}
-
-.ms-badge {
-  background: #fcc843;
-  color: var(--t-fg-000);
-  font-size: 8px;
-  line-height: 11px;
-  padding: 0 4px;
-  border-radius: 5px;
-  white-space: nowrap;
+.ms-col {
+  flex-shrink: 0;
+  margin-right: 9px;
+  cursor: pointer;
 }
 
 .ms-item {
   height: 26px;
+  padding: 0 11px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
   color: var(--t-fg-9a9a9a);
   background: transparent;
+  white-space: nowrap;
 }
 
 .ms-item.active {
-  background: var(--t-bg-f6f6f6);
+  background: #fcc82b;
+  border-radius: 8px;
   font-weight: 500;
   color: var(--t-fg-000);
 }
 
 /* 内容区：padding 0 16px 54px，起点 y122（头部固定 116 + 6） */
 .mk-content {
-  padding: 122px 16px 54px;
+  padding: 133px 16px 54px;
   box-sizing: border-box;
   max-width: 480px;
   margin: 0 auto;
 }
 
-/* 搜索框：358×41 #F8F8F8 */
+/* 搜索行（塞波岛样式实测）：h34，搜索框白底胶囊 radius17 边框 #E6E8EE，
+   未退市 12px #8B93A7 ml8 带空心圆点，布局图标 28×28 ml6 */
+.mk-search-row {
+  display: flex;
+  align-items: center;
+}
+
 .mk-search {
-  height: 41px;
-  background: var(--t-bg-f8f8f8);
-  border-radius: 4px;
+  flex: 1;
+  height: 34px;
+  background: var(--t-bg-fff);
+  border: 1px solid #e6e8ee;
+  border-radius: 17px;
   display: flex;
   align-items: center;
   padding: 0 10px;
-  gap: 10px;
+  gap: 6px;
   cursor: pointer;
 }
 
 .mk-search-ph {
-  font-size: 12px;
-  color: #bebebe;
+  font-size: 13px;
+  color: #8b93a7;
 }
 
-/* 筛选行：mt12，两个 71×26 #F5F5F5 */
-.mk-filters {
-  margin-top: 12px;
+.mk-delist {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  font-size: 12px;
+  color: #8b93a7;
+  cursor: pointer;
 }
 
-.flter {
-  width: 71px;
-  height: 26px;
-  background: var(--t-bg-f5f5f5);
-  border-radius: 4px;
+.delist-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid #c0c6d4;
+  box-sizing: border-box;
+  background: var(--t-bg-fff);
+}
+
+.delist-dot.on {
+  background: #2f6bff;
+  border-color: #2f6bff;
+}
+
+.mk-layout {
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--t-fg-000);
+  margin-left: 6px;
   cursor: pointer;
 }
 
@@ -442,7 +638,7 @@ function onTabSwitch(item) {
 
 .th-left {
   font-size: 12px;
-  color: #b6b6b6;
+  color: #999999;
 }
 
 .th-right {
@@ -456,7 +652,7 @@ function onTabSwitch(item) {
   justify-content: flex-end;
   gap: 4px;
   font-size: 12px;
-  color: #b2b2b2;
+  color: #999999;
   cursor: pointer;
 }
 
@@ -504,8 +700,8 @@ function onTabSwitch(item) {
 }
 
 .row-name {
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--t-fg-323232);
   white-space: nowrap;
   overflow: hidden;
@@ -515,7 +711,7 @@ function onTabSwitch(item) {
 .row-sub {
   margin-top: 4px;
   font-size: 10px;
-  color: #a4a4a4;
+  color: #999999;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -543,17 +739,18 @@ function onTabSwitch(item) {
 }
 
 .rr-price {
-  width: 66px;
+  width: 72px;
   text-align: right;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500;
   color: var(--t-fg-323232);
 }
 
 .rr-num {
-  width: 66px;
+  width: 72px;
   text-align: right;
-  font-size: 12px;
+  font-size: 16px;
+  font-weight: 500;
   color: var(--t-fg-323232);
 }
 

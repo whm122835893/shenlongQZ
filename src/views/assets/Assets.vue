@@ -209,7 +209,7 @@ function goDetail(it) {
 function onTabSwitch(item) {
   if (item.path === '/pages/assets/assets') return
   // 已实现页面真实跳转；其余 tab 待实现
-  if (['/pages/index/index', '/pages/compound/index', '/pages/market/market', '/pages/my/my'].includes(item.path)) {
+  if (['/pages/index/index', '/pages/compound/compound', '/pages/market/market', '/pages/my/my'].includes(item.path)) {
     router.push({ path: item.path })
     return
   }

@@ -50,7 +50,7 @@
         </div>
         <div class="oc-foot">
           <span class="oc-time">{{ fmtTime(o.createtime) }}</span>
-          <span class="oc-price">¥{{ o.total_price }}</span>
+          <span class="oc-price"><span class="oc-price-sym">¥</span> {{ o.total_price }}</span>
         </div>
       </div>
 
@@ -93,7 +93,9 @@ let tickTimer = null
 const nowTs = ref(Math.floor(Date.now() / 1000))
 
 const filteredOrders = computed(() => {
-  const statusMap = { 已完成: 2, 待支付: 1, 已取消: 4, 进行中: 3 }
+  // 原站实测 orderMap：已完成=2 / 待支付=1 / 进行中=7(藏品转入中) / 已取消=3，批量付=type 2
+  if (subTab.value === '批量付') return orders.value.filter((o) => o.order_type === 2)
+  const statusMap = { 已完成: 2, 待支付: 1, 已取消: 3, 进行中: 7 }
   const s = statusMap[subTab.value]
   if (s === undefined) return orders.value
   return orders.value.filter((o) => o.order_status === s)
@@ -114,11 +116,13 @@ onMounted(async () => {
 onUnmounted(() => clearInterval(tickTimer))
 
 function maskSn(sn) {
-  return sn ? `${sn.slice(0, 9)}****${sn.slice(-5)}` : ''
+  // 原站实测脱敏格式：20261****12365（前5 + **** + 后5）
+  return sn ? `${sn.slice(0, 5)}****${sn.slice(-5)}` : ''
 }
 
+// 状态文案取原站 type1 状态枚举的 title 字段（卡片渲染 orderStatusInfo.title）
 function statusText(o) {
-  const map = { 1: '待付款', 2: '已完成', 3: '进行中', 4: '已取消' }
+  const map = { 1: '待付款', 2: '成功', 3: '订单已取消', 5: '待退款', 6: '已退款', 7: '藏品转入中' }
   return map[o.order_status] || ''
 }
 
@@ -143,7 +147,7 @@ function goDetail(o) {
 
 // 底部导航跳转（与其他主页面行为一致：已实现的 5 个 tab 真实跳转）
 function onTabSwitch(item) {
-  if (['/pages/index/index', '/pages/compound/index', '/pages/market/market', '/pages/assets/assets', '/pages/my/my'].includes(item.path)) {
+  if (['/pages/index/index', '/pages/compound/compound', '/pages/market/market', '/pages/assets/assets', '/pages/my/my'].includes(item.path)) {
     router.push({ path: item.path })
     return
   }
@@ -152,9 +156,10 @@ function onTabSwitch(item) {
 </script>
 
 <style scoped>
+/* 页面白底 + 灰卡（原站订单列表实测，用户截图取样 #F6F6F6） */
 .ol-page {
   min-height: 100vh;
-  background: var(--t-bg-f5f6f8);
+  background: var(--t-bg-fff);
   padding-bottom: 70px;
 }
 
@@ -205,7 +210,7 @@ function onTabSwitch(item) {
 .sub-tabs {
   background: var(--t-bg-fff);
   display: flex;
-  gap: 6px;
+  gap: 16px;
   padding: 6px 12px 10px;
   overflow-x: auto;
 }
@@ -234,9 +239,9 @@ function onTabSwitch(item) {
 }
 
 .order-card {
-  background: var(--t-bg-fff);
-  border-radius: 10px;
-  padding: 12px 14px;
+  background: var(--t-bg-f6f6f6);
+  border-radius: 12px;
+  padding: 14px;
   margin-bottom: 10px;
 }
 
@@ -248,13 +253,14 @@ function onTabSwitch(item) {
 
 .oc-sn {
   font-size: 12px;
-  color: var(--t-fg-666);
+  color: #666666;
 }
 
 .oc-status {
   margin-left: auto;
   font-size: 12px;
-  color: #e6a23c;
+  font-weight: 600;
+  color: #5b5b5b;
 }
 
 .oc-countdown {
@@ -264,52 +270,61 @@ function onTabSwitch(item) {
 
 .oc-body {
   display: flex;
-  gap: 10px;
-  margin-top: 10px;
-  align-items: center;
+  gap: 12px;
+  margin-top: 13px;
+  align-items: stretch;
 }
 
+/* 原站商品图为竖版小图（截图实测约 27×47、圆角 4、浅灰底） */
 .oc-img {
-  width: 44px;
-  height: 44px;
-  border-radius: 6px;
+  width: 27px;
+  height: 47px;
+  border-radius: 4px;
   object-fit: cover;
+  background: #f3f4f6;
+  flex-shrink: 0;
 }
 
+/* 名称顶部对齐、数量沉底，纵向撑满图高（与原站一致） */
 .oc-goods {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 8px;
+  justify-content: space-between;
+  height: 47px;
 }
 
 .oc-name {
   font-size: 14px;
-  color: var(--t-fg-1a1a1a);
+  color: #181818;
   font-weight: 600;
 }
 
 .oc-num {
-  font-size: 12px;
-  color: var(--t-fg-999);
+  font-size: 13px;
+  color: #181818;
 }
 
 .oc-foot {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .oc-time {
-  font-size: 11px;
-  color: var(--t-fg-c0c4cc);
+  font-size: 12px;
+  color: #999999;
 }
 
 .oc-price {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
-  color: var(--t-fg-1a1a1a);
+  color: #000000;
+}
+
+.oc-price-sym {
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .empty-box {

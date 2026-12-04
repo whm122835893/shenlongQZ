@@ -19,18 +19,16 @@ const routes = [
     meta: { title: '彪子文创' },
   },
   {
-    // 合成 Tab 主页（底部导航「合成」，白底活动列表）
-    path: '/pages/compound/index',
-    name: 'CompoundIndex',
-    component: () => import('@/views/compound/CompoundIndex.vue'),
-    meta: { title: '合成' },
-  },
-  {
-    // 合成中心（金刚区「活动入口」/ 合成列表卡片进入，黑底活动详情）
+    // 合成中心（金刚区「活动入口」/ 合成列表卡片统一入口，两处已合并为这一页）
     path: '/pages/compound/compound',
     name: 'CompoundCenter',
     component: () => import('@/views/compound/CompoundCenter.vue'),
     meta: { title: '合成中心' },
+  },
+  {
+    // 旧合成列表路由 → 统一重定向到合成中心（合并遗留兼容）
+    path: '/pages/compound/index',
+    redirect: '/pages/compound/compound',
   },
   {
     // 市场 Tab 主页（底部导航「市场」，流动市场列表）
