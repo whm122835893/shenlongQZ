@@ -38,7 +38,6 @@
     <!-- 创作者 / 拥有者 -->
     <div class="cd-card">
       <div class="cd-card-head">
-        <img class="cd-head-icon" src="@/assets/images/logo/login_icon.png" alt="" />
         <div><div class="cd-card-title">创作者</div><div class="cd-card-sub">ARTIST</div></div>
         <img class="cd-brand" src="@/assets/images/logo/logo.png" alt="" />
         <div class="cd-card-name">彪子文创</div>
@@ -46,7 +45,6 @@
     </div>
     <div class="cd-card">
       <div class="cd-card-head">
-        <img class="cd-head-icon" src="@/assets/images/logo/login_icon.png" alt="" />
         <div><div class="cd-card-title">拥有者</div><div class="cd-card-sub">OWNER</div></div>
         <img class="cd-brand" src="@/assets/images/logo/logo.png" alt="" />
         <div class="cd-card-name">彪子文创</div>
@@ -54,7 +52,6 @@
     </div>
     <div class="cd-card cd-notice">
       <div class="cd-card-head">
-        <img class="cd-head-icon" src="@/assets/images/logo/login_icon.png" alt="" />
         <div><div class="cd-card-title">藏品须知</div><div class="cd-card-sub">NOTICE</div></div>
       </div>
       <div class="cd-notice-text">{{ notice }}</div>

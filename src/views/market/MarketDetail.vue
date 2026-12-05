@@ -39,7 +39,6 @@
       <!-- 创作者卡（原站 w-product-builder：白底，顶部直角——紧贴黑区） -->
       <div class="b-card br-top0">
         <div class="bc-head">
-          <img class="bc-icon" :src="loginIcon" alt="" />
           <div>
             <div class="bc-cn">创作者</div>
             <div class="bc-en">ARTIST</div>
@@ -54,7 +53,6 @@
       <!-- 拥有者卡（原站：白底圆角16px，mt-8） -->
       <div class="b-card mt-8">
         <div class="bc-head">
-          <img class="bc-icon" :src="loginIcon" alt="" />
           <div>
             <div class="bc-cn">拥有者</div>
             <div class="bc-en">OWNER</div>
@@ -69,7 +67,6 @@
       <!-- 藏品须知（原站 w-product-buy-need：白底圆角16px mt-10） -->
       <div class="b-card mt-10">
         <div class="bc-head">
-          <img class="bc-icon" :src="loginIcon" alt="" />
           <div>
             <div class="bc-cn">藏品须知</div>
             <div class="bc-en">NOTICE</div>

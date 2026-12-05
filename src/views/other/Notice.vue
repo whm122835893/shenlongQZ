@@ -5,8 +5,8 @@
       <div v-for="(t, i) in topTabs" :key="t" class="nt-tab" :class="{ on: activeTopTab === i }" @click="switchTopTab(i)">{{ t }}</div>
     </div>
     <div class="nt-search" @click="goSearch">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aeaeae" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>
-      <span>请输入搜索关键词</span>
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#8b93a7" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 L21 21"/></svg>
+      <span>搜索关键词...</span>
     </div>
     <!-- 谣言曝光：原站未登录时列表接口 401，页面只有搜索框，无分类/列表 -->
     <template v-if="activeTopTab !== 2">
@@ -81,9 +81,10 @@ const list = [
   { id: 66, title: '《神王宙斯》开启寄售！', type: '寄售公告', time: '2026-11-30 20:18:05', img: imgFenghuang },
   { id: 65, title: '藏品《NVDA芯片》上新！', type: '上新公告', time: '2026-11-29 20:16:31', img: imgFeilong },
 ]
-// 塞波岛规则：当天发布的公告显示红色 New
-const today = new Date().toLocaleDateString('sv-SE') // YYYY-MM-DD（本地时区）
-function isNew(item) { return item.time.slice(0, 10) === today }
+// 塞波岛规则：当天发布的公告显示红色 New（12/03 截图里前三条 12/03 的有 New，12/02 的没有）
+// 本项目为静态 mock 数据，基准取列表里最新公告的日期而非系统当天，避免时间一过 New 全消失
+const newestDay = list.reduce((max, item) => (item.time.slice(0, 10) > max ? item.time.slice(0, 10) : max), '')
+function isNew(item) { return item.time.slice(0, 10) === newestDay }
 // 塞波岛时间格式：2026/12/03 13:04:30
 function fmtTime(t) { return t.replace(/-/g, '/') }
 const filteredList = computed(() => {
@@ -110,13 +111,13 @@ usePullRefresh(async () => { await new Promise((r) => setTimeout(r, 500)) }, { t
 .nt-tab { position: relative; font-size: 17px; color: var(--t-fg-333); cursor: pointer; }
 .nt-tab.on { color: var(--t-fg-161616); font-weight: 700; }
 .nt-tab.on::after { content: ''; position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); width: 18px; height: 2px; background: #fbc72b; border-radius: 2px; }
-/* 搜索框：塞波岛浅灰全圆角，占位"请输入搜索关键词" */
-.nt-search { height: 36px; margin: 6px 16px 0; background: var(--t-bg-f6f6f6); border-radius: 18px; display: flex; align-items: center; padding: 0 14px; color: #aeaeae; font-size: 14px; gap: 8px; }
-/* 二级分类行：14px，gap 22，选中加粗 */
-.nt-cats { display: flex; gap: 22px; padding: 14px 16px 0; overflow-x: auto; scrollbar-width: none; }
+/* 搜索框：市场页同款（白底 + 边框 #E6E8EE + 圆角17，占位"搜索关键词..." 13px #8B93A7） */
+.nt-search { height: 34px; margin: 6px 16px 0; background: var(--t-bg-fff); border: 1px solid #e6e8ee; border-radius: 17px; box-sizing: border-box; display: flex; align-items: center; padding: 0 10px; color: #8b93a7; font-size: 13px; gap: 6px; }
+/* 二级分类行：14px，gap 8，选中黄底 #FCC82B 圆角8 */
+.nt-cats { display: flex; gap: 8px; padding: 14px 16px 0; overflow-x: auto; scrollbar-width: none; }
 .nt-cats::-webkit-scrollbar { display: none; }
-.nt-cat2 { font-size: 14px; color: #616161; white-space: nowrap; cursor: pointer; }
-.nt-cat2.on { color: var(--t-fg-000); font-weight: 700; }
+.nt-cat2 { font-size: 14px; color: #616161; white-space: nowrap; cursor: pointer; padding: 5px 10px; border-radius: 8px; }
+.nt-cat2.on { background: #fcc82b; color: var(--t-fg-1e1e1e); font-weight: 700; }
 /* 卡片：塞波岛实测 .item-v(bg #F6F6F6 / radius 12 / pad 10 / mb 10) */
 .nt-list { padding: 14px 16px 0; }
 .nt-card { background: var(--t-bg-f6f6f6); border-radius: 12px; padding: 10px; margin-bottom: 10px; cursor: pointer; }

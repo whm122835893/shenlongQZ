@@ -34,15 +34,15 @@
            右侧「只看可合成」：圆点14×14 边框#CCC，文字11px #666） -->
       <div class="search-row">
         <div class="search-bar">
-          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="#a8a8a8" stroke-width="2" stroke-linecap="round">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="#8b93a7" stroke-width="2" stroke-linecap="round">
             <circle cx="11" cy="11" r="7" />
-            <path d="M20 20 L16.2 16.2" />
+            <path d="M16.5 16.5 L21 21" />
           </svg>
           <input
             v-model="keyword"
             class="search-input"
             type="text"
-            placeholder="输入藏品关键词"
+            placeholder="搜索关键词..."
             @input="loadList"
           />
         </div>
@@ -275,14 +275,14 @@ function onTabSwitch(item) {
 
 .sub-tab {
   padding: 5px 14px;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 12px;
   color: var(--t-fg-9a9a9a);
   cursor: pointer;
 }
 
 .sub-tab.active {
-  background: var(--t-bg-f6f6f6);
+  background: #fcc82b;
   color: var(--t-fg-000);
 }
 
@@ -293,21 +293,24 @@ function onTabSwitch(item) {
   margin-top: 12px;
 }
 
+/* 搜索框：市场页同款（白底 + 边框 #E6E8EE + 圆角17，占位 13px #8B93A7） */
 .search-bar {
   flex: 1;
-  height: 37px;
-  border-radius: 18px;
-  background: var(--t-bg-f5f5f5);
+  height: 34px;
+  border-radius: 17px;
+  background: var(--t-bg-fff);
+  border: 1px solid #e6e8ee;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  padding: 0 12px;
-  gap: 8px;
+  padding: 0 10px;
+  gap: 6px;
 }
 
 .search-icon {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
 }
 
 .search-input {
@@ -315,12 +318,12 @@ function onTabSwitch(item) {
   border: none;
   outline: none;
   background: transparent;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--t-fg-161616);
 }
 
 .search-input::placeholder {
-  color: var(--t-fg-c0c4cc);
+  color: #8b93a7;
 }
 
 .compound-filter {
@@ -363,7 +366,6 @@ function onTabSwitch(item) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--t-bd-f0f0f0);
   cursor: pointer;
 }
 

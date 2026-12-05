@@ -190,6 +190,7 @@ function onTabSwitch(item) {
   padding: 10px 0;
 }
 
+/* 选中主 tab：底部线性（文字加粗 + 底部黄条），子筛选 tab 才用黄底 */
 .nav-tab.on {
   color: var(--t-fg-1a1a1a);
   font-weight: 600;
@@ -204,7 +205,7 @@ function onTabSwitch(item) {
   width: 20px;
   height: 3px;
   border-radius: 2px;
-  background: #ffc833;
+  background: #fcc82b;
 }
 
 .sub-tabs {
@@ -219,19 +220,15 @@ function onTabSwitch(item) {
   font-size: 13px;
   color: var(--t-fg-333);
   background: transparent;
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 5px 10px;
   white-space: nowrap;
 }
 
 .sub-tab.on {
-  background: #f0f1f3;
+  background: #fcc82b;
   color: var(--t-fg-1a1a1a);
   font-weight: 600;
-}
-
-[data-theme="dark"] .sub-tab.on {
-  background: #3a3a3a;
 }
 
 .order-list {

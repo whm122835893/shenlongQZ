@@ -60,7 +60,6 @@
       </div>
 
       <div class="story-head">
-        <img class="story-icon" :src="iconStory" alt="" />
         <div>
           <div class="info-cn">藏品故事</div>
           <div class="info-en">STORY</div>
@@ -71,7 +70,6 @@
       </div>
 
       <div class="story-head">
-        <img class="story-icon" :src="iconStory" alt="" />
         <div>
           <div class="info-cn">藏品须知</div>
           <div class="info-en">NOTICE</div>
@@ -102,7 +100,6 @@ import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getProductDetail } from '@/api'
 import { checkEntitlement } from '@/utils/drawEntitlement'
-import iconStory from '@/assets/images/product/market_logo_icon.png'
 import publisherLogo from '@/assets/images/product/publisher_logo.png'
 import creatorAvatar from '@/assets/images/product/creator_avatar.png'
 

@@ -345,14 +345,14 @@ function onTabSwitch(item) {
 
 .order-tab {
   padding: 7.5px 8px;
-  border-radius: 5px;
+  border-radius: 8px;
   font-size: 14px;
   color: var(--t-fg-9a9a9a);
   cursor: pointer;
 }
 
 .order-tab.active {
-  background: var(--t-bg-f6f6f6);
+  background: #fcc82b;
   color: var(--t-fg-1e1e1e);
   font-weight: 500;
 }
