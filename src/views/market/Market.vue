@@ -616,7 +616,7 @@ function onTabSwitch(item) {
   height: 34px;
   background: var(--t-bg-fff);
   border: 1px solid #e6e8ee;
-  border-radius: 17px;
+  border-radius: 6px; /* 按用户要求圆角改 6px */
   display: flex;
   align-items: center;
   padding: 0 10px;

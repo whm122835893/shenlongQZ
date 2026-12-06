@@ -14,9 +14,10 @@
 
     <!-- 主体内容（下拉刷新整体下移：头图+tabs+列表；导航栏与底部操作栏为 fixed 不参与） -->
     <div class="mgl-body">
-    <!-- 头图区（原站 .img_box：307px 高，背景模糊图 + 白底圆角卡片） -->
+    <!-- 模糊背景层：独立于头图卡片之外，下拉刷新时反向位移保持固定不动（对齐 iBPro 原站） -->
+    <div class="circle-box" :style="detail.main_image ? { backgroundImage: 'url(' + detail.main_image + ')' } : {}"></div>
+    <!-- 头图区（原站 .img_box：307px 高，白底圆角卡片 + 名字 + 发行/流通） -->
     <div class="img-box">
-      <div class="circle-box" :style="detail.main_image ? { backgroundImage: 'url(' + detail.main_image + ')' } : {}"></div>
       <div class="img-card">
         <img v-if="detail.main_image" class="img-inner" :src="detail.main_image" :alt="detail.name" />
       </div>
@@ -347,8 +348,8 @@ onMounted(() => {
   loadDetail()
 })
 
-// 下拉刷新（原站 mescroll：藏品挂单列表可下拉重新加载）
-usePullRefresh(loadDetail, { top: 0, contentSelector: '.mgl-body' })
+// 下拉刷新（原站 mescroll：藏品挂单列表可下拉重新加载；模糊背景层反向位移保持固定不动）
+usePullRefresh(loadDetail, { top: 0, contentSelector: '.mgl-body', fixedSelector: '.circle-box' })
 
 /* 同路由仅 query 变化时（vue-router 复用组件实例）重新加载，模拟原站新页面行为 */
 watch(
@@ -369,6 +370,12 @@ onUnmounted(() => {
   background: var(--t-bg-fff);
   padding-bottom: calc(70px + env(safe-area-inset-bottom));
   position: relative;
+}
+
+/* 主体内容容器：模糊背景层 .circle-box 相对本容器定位；下拉刷新时被整体下移 */
+.mgl-body {
+  position: relative;
+  background: var(--t-bg-fff);
 }
 
 /* 顶部导航（原站 navbar fixed，初始透明；黑圆 34×34 白箭头 7.35×13） */
@@ -409,40 +416,54 @@ onUnmounted(() => {
   text-overflow: ellipsis;
 }
 
-/* 头图区（原站 .img_box：高 307px；背景图 blur 4px + 底部渐隐遮罩；卡片 131×131 白底圆角 20） */
+/* 头图区（原站 .img_box：高 307px；白底圆角卡片 + 名字 + 发行/流通；模糊背景已独立到外层） */
 .img-box {
   position: relative;
+  z-index: 1;           /* 盖在模糊背景层之上 */
   height: 307px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  overflow: hidden; /* 裁掉 blur 溢出边界的部分 */
 }
+/* 模糊背景层（独立于 .img-box 之外）：下拉刷新时反向位移保持固定不动，对齐 iBPro。
+   置于最底层，clip-path 裁掉 blur 溢出边界（原靠 .img-box 的 overflow:hidden）。
+   渐隐用 mask 直接做在背景自身上 —— 下拉时随背景一起固定，底部始终柔滑渐隐、无硬边 */
 .circle-box {
   position: absolute;
   left: 0;
   top: 0;
+  z-index: 0;
   width: 100%;
-  height: 307px;
-  background-position: 0 0;
-  background-size: 100% 100%;
+  height: 355px;
+  /* 对齐 iBPro 原站：cover 保持图片比例（非 100% 100% 拉伸，避免竖图被压扁变形）。
+     Y 36.5%：底部多露出约 5px 原图内容（每 1% ≈ 3.4px 裁切偏移） */
+  background-position: 50% 36.5%;
+  background-size: cover;
   background-repeat: no-repeat;
-  filter: blur(4px);
+  filter: blur(2px);
+  clip-path: inset(0);
   transform: translateZ(0);
+  /* 渐隐：215px 处开始渐透明，90%（319px）全透明收完 */
+  -webkit-mask-image: linear-gradient(180deg, #000 60.5%, transparent 90%);
+  mask-image: linear-gradient(180deg, #000 60.5%, transparent 90%);
 }
-
-/* 渐隐叠加层：与原 mask（60%→90%）完全相同的梯度，仅改成独立白层，避开 iOS 渲染 bug */
-.img-box::after {
+/* 冲淡蒙层（对齐 iBPro 明度节奏：顶部冲淡少、图案较深，越往下越白，底部接近纯白）。
+   伪元素随元素整体被 mask 渐隐，底部依旧柔滑无硬边 */
+.circle-box::after {
   content: '';
   position: absolute;
   left: 0;
-  right: 0;
   top: 0;
-  height: 307px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 60%, #fff 90%);
-  z-index: 1;
-  pointer-events: none;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.3) 0%,
+    rgba(255, 255, 255, 0.58) 40%,
+    rgba(255, 255, 255, 0.88) 80%,
+    #fff 100%
+  );
 }
 /* 塞波岛 .pro_img 实测：112×112、border 5px 半透明白、圆角17、右下淡阴影 */
 .img-card {
@@ -500,7 +521,11 @@ onUnmounted(() => {
 .num-row {
   position: relative;
   z-index: 2;
-  margin-top: 15px;
+  /* 对齐 iBPro 原站：hero-stats margin-top 0.375rem ≈ 6px（390 逻辑宽），名字与发行/流通行更紧凑 */
+  margin-top: 6px;
+  /* img-box 是 flex-end 底部对齐，发行行贴底；加 margin-bottom 把发行行单独往上顶 9px，
+     名字/卡片因此回到原位（不被 margin 变化推着下移） */
+  margin-bottom: 9px;
   display: flex;
   align-items: center;
   justify-content: center;

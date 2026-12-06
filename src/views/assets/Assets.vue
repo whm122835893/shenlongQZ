@@ -297,7 +297,7 @@ function onTabSwitch(item) {
 .search-bar {
   flex: 1;
   height: 34px;
-  border-radius: 17px;
+  border-radius: 6px; /* 按用户要求圆角改 6px */
   background: var(--t-bg-fff);
   border: 1px solid #e6e8ee;
   box-sizing: border-box;

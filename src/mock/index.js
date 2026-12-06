@@ -18,6 +18,7 @@ import kingkong2 from '../assets/images/home/index2.png'
 import kingkong3 from '../assets/images/home/index3.png'
 import kingkong4 from '../assets/images/home/index4.png'
 import kingkong5 from '../assets/images/home/index5.png'
+import kingkong6 from '../assets/images/home/kingkong_fengyu.png'
 import { GOODS_DETAIL, SELL_LISTS, DEAL_DATA, AFFICHE_LISTS, MARKET_DETAIL } from './marketDetailData.js'
 import { GIFT_RECORDS } from './marketChainData.js'
 
@@ -137,10 +138,6 @@ export const mockDB = {
     },
   ],
   orderSeq: 175866,
-}
-
-export function findUserByAccount(account) {
-  return mockDB.users.find((u) => u.username === account || u.mobile === account)
 }
 
 export function ok(msg, data) {
@@ -280,10 +277,11 @@ export const mockRoutes = {
         name: '', style: 4,
         list: [
           { image: kingkong1, path: '/pages/compound/compound?thm=1', name: '活动入口', path_name: '', path_type: 2 },
-          { image: kingkong2, path: '/pages/lottery/lottery?id=1', name: '抽奖转盘', path_name: '', path_type: 2 },
+          { image: kingkong5, path: '/pages/lottery/lottery?id=1', name: '抽奖转盘', path_name: '', path_type: 2 },
           { image: kingkong3, path: '/pages/invitation/invitation', name: '邀请好友', path_name: '', path_type: 2 },
           { image: kingkong4, path: '/pages/activity/draw?thm=3', name: '抽签', path_name: '', path_type: 2 },
-          { image: kingkong5, path: '/pages/sign/index', name: '每日签到', path_name: '', path_type: 2 },
+          { image: kingkong2, path: '/pages/sign/index', name: '每日签到', path_name: '', path_type: 2 },
+          { image: kingkong6, path: '/pages/shop/shop', name: '凤羽商城', path_name: '', path_type: 2 },
         ],
       }),
     },

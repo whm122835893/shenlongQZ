@@ -77,8 +77,8 @@ function onSwitch(item) {
 }
 
 .ctab-icon {
-  width: 15px;
-  height: 15px;
+  width: 20px;
+  height: 20px;
   object-fit: contain;
 }
 

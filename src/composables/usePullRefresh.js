@@ -21,6 +21,9 @@ export function usePullRefresh(refreshFn, options = {}) {
   const DAMPING = 0.7     // 阻尼系数
   const TOP = typeof options.top === 'number' ? options.top : 44
   const CONTENT_SELECTOR = options.contentSelector || ''
+  // 前景固定层选择器：下拉时该元素施加反向位移抵消父级下移，视觉上保持不动
+  // （如藏品详情页的模糊背景 —— 原站 mescroll 下拉时背景固定不跟随）
+  const FIXED_SELECTOR = options.fixedSelector || ''
 
   let startY = 0
   let pulling = false
@@ -28,6 +31,8 @@ export function usePullRefresh(refreshFn, options = {}) {
   let indicator = null
   let contentEl = null    // 被推下去的主体内容容器
   let contentPrevTransform = ''
+  let fixedEl = null      // 前景固定层（反向位移抵消）
+  let fixedPrevTransform = ''
   let refreshing = false
 
   const state = ref('idle')
@@ -41,7 +46,14 @@ export function usePullRefresh(refreshFn, options = {}) {
     // 指定了选择器则优先使用（如市场页的内容区 .mk-content）
     if (CONTENT_SELECTOR) {
       const picked = root.querySelector(CONTENT_SELECTOR)
-      if (picked) return picked
+      if (picked) {
+        // 前景固定层：在 contentEl 内部查找，下拉时用反向位移抵消父级下移
+        if (FIXED_SELECTOR) {
+          fixedEl = picked.querySelector(FIXED_SELECTOR)
+          fixedPrevTransform = fixedEl ? (fixedEl.style.transform || '') : ''
+        }
+        return picked
+      }
     }
     for (const el of root.children) {
       const cls = el.className && typeof el.className === 'string' ? el.className : ''
@@ -75,6 +87,8 @@ export function usePullRefresh(refreshFn, options = {}) {
     if (indicator) indicator.style.height = `${y}px`
     // 主体内容整体下移 —— 原站"内容被推下去"的视觉效果
     if (contentEl) contentEl.style.transform = y > 0 ? `translateY(${y}px)` : contentPrevTransform
+    // 前景固定层反向位移，抵消父级下移 → 视觉上固定不动（对齐原站下拉时背景不动）
+    if (fixedEl) fixedEl.style.transform = y > 0 ? `translateY(${-y}px)` : fixedPrevTransform
   }
 
   function setState(st) {
@@ -87,6 +101,7 @@ export function usePullRefresh(refreshFn, options = {}) {
   // padding-bottom:6px 在 box-sizing:border-box + height:0 下仍撑出 6px 露出金龙。
   function rebound() {
     if (contentEl) contentEl.style.transition = 'transform .25s ease-out'
+    if (fixedEl) fixedEl.style.transition = 'transform .25s ease-out'
     if (indicator) indicator.style.transition = 'height .25s ease-out'
     setState('idle')
     setPull(0, 0)
@@ -112,6 +127,7 @@ export function usePullRefresh(refreshFn, options = {}) {
       contentPrevTransform = contentEl.style.transform || ''
       contentEl.style.transition = 'none'   // 跟手，无回弹延迟
     }
+    if (fixedEl) fixedEl.style.transition = 'none'   // 固定层同样跟手抵消
     indicator.style.transition = 'none'
   }
 
@@ -165,6 +181,7 @@ export function usePullRefresh(refreshFn, options = {}) {
     window.removeEventListener('touchend', onTouchEnd)
     window.removeEventListener('touchcancel', onTouchEnd)
     if (contentEl) contentEl.style.transform = contentPrevTransform
+    if (fixedEl) fixedEl.style.transform = fixedPrevTransform
     if (indicator && indicator.parentNode) indicator.parentNode.removeChild(indicator)
     indicator = null
   })

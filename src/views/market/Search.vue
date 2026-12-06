@@ -104,7 +104,7 @@ function goBack() {
   box-sizing: border-box;
   background: var(--t-bg-fff);
   border: 1px solid var(--t-bg-fff);
-  border-radius: 100px;
+  border-radius: 6px; /* 按用户要求圆角改 6px */
   box-shadow: 0 20px 41px rgba(59, 64, 86, 0.15);
   display: flex;
   align-items: center;

@@ -8,7 +8,7 @@
       </div>
       <img class="bar-icon dark-invert" :src="serviceIcon" alt="客服" @click="onService" />
       <div class="bell-wrap" @click="onBell">
-        <img class="bar-icon bell" :src="bellSrc" alt="消息" />
+        <img class="bar-icon bell dark-invert" :src="bellIcon" alt="消息" />
       </div>
     </div>
 
@@ -58,7 +58,7 @@
 
       <!-- 金刚区 -->
       <div class="kingkong">
-        <div class="kingkong-inner">
+        <div class="kingkong-inner" ref="kkInner" @scroll="onKkScroll">
           <div
             v-for="m in menus"
             :key="m.name"
@@ -73,6 +73,10 @@
             />
             <span class="kk-name">{{ m.name }}</span>
           </div>
+        </div>
+        <!-- 横向滑动指示条：对标 iBPro menu-scroll-track/thumb -->
+        <div class="menu-scroll-track">
+          <span class="menu-scroll-thumb" :style="{ transform: `translateX(${kkThumbOffset}px)` }"></span>
         </div>
       </div>
 
@@ -94,6 +98,22 @@
                 <span class="tag tag-yellow">{{ act.status }}</span>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 发现趋势（iBPro 登录态实测：标题 + 横滑图片卡片） -->
+      <div class="trend-section">
+        <h3 class="trend-title">发现趋势</h3>
+        <div class="trend-scroll">
+          <div class="trend-list">
+            <img
+              v-for="c in trendCards"
+              :key="c.src"
+              class="trend-card"
+              :src="c.img"
+              :alt="c.name"
+            />
           </div>
         </div>
       </div>
@@ -150,6 +170,34 @@
     <transition name="fade">
       <div v-if="toast.show" class="toast">{{ toast.text }}</div>
     </transition>
+
+    <!-- 公告通知弹窗（iBPro 铃铛点击实测：不跳页，弹窗展示公告） -->
+    <transition name="fade">
+      <div v-if="showNoticeModal" class="notice-modal-mask" @click.self="showNoticeModal = false">
+        <div class="notice-modal">
+          <div class="nm-header">
+            <div class="nm-mascot" :style="{ backgroundImage: `url(${noticeMascot})` }"></div>
+            <span class="nm-heading">公告通知</span>
+            <div class="nm-read-all" @click="onNoticeReadAll">
+              <span class="nm-read-all-icon" :style="{ backgroundImage: `url(${noticeReadAll})` }"></span>
+              <span class="nm-read-all-text">全部已读</span>
+            </div>
+          </div>
+          <div class="nm-list">
+            <div
+              v-for="item in noticeModalList.slice(0, 1)"
+              :key="item.id"
+              class="nm-item"
+              @click="onNoticeDetail(item)"
+            >{{ item.title }}</div>
+          </div>
+          <div class="nm-actions">
+            <button class="nm-btn nm-btn-cancel" @click="showNoticeModal = false">我知道了</button>
+            <button class="nm-btn nm-btn-primary" @click="onNoticeDetail(noticeModalList[0] || { id: 54 })">前往查看</button>
+          </div>
+        </div>
+      </div>
+    </transition>
   </div>
 </template>
 
@@ -163,16 +211,22 @@ import {
   getBanner, getAfficheList, getDiypage, getSaleCalendar, getThemeInfo,
 } from '@/api'
 import searchIcon from '@/assets/images/home/index_serch.png'
-import serviceIcon from '@/assets/images/home/index_service.png'
-import bellIcon from '@/assets/images/home/index_bell.png'
-import bellIconDark from '@/assets/images/home/index_bell_dark.png'
+// 右上角客服/铃铛：换用 iBPro 原图（黑色透明底，48×48 源图），暗色下用 dark-invert 反色
+import serviceIcon from '@/assets/images/header/ibpro_service.png'
+import bellIcon from '@/assets/images/header/ibpro_notification.png'
 import moreIcon from '@/assets/images/home/notice_more_sibo.png'
 import emptyImg from '@/assets/images/home/search-empty.png'
+// 发现趋势横滑卡片：iBPro 原图（天下归一 / 铠甲战神）
+import trendTianxia from '@/assets/images/trend/trend_tianxia.png'
+import trendArmor from '@/assets/images/trend/trend_armor.gif'
+// 公告通知弹窗：iBPro 原图
+import noticeMascot from '@/assets/images/notice/notice-mascot.png'
+import noticeReadAll from '@/assets/images/notice/notice-read-all.png'
+// 有真实正文的公告（详情页数据源），用于铃铛弹窗"前往查看"落到真公告
+import noticeDetailMap from '@/views/other/noticeDetailsData.js'
 
 const router = useRouter()
 const theme = useThemeStore()
-// 铃铛含橙色未读点，深色下整体反色会把点变蓝，改用专用图：主体白、橙点保留
-const bellSrc = computed(() => (theme.isDark ? bellIconDark : bellIcon))
 
 const showDownloadBar = ref(false)
 const banners = ref([])
@@ -181,10 +235,34 @@ const notices = ref([])
 const noticeIndex = ref(0)
 const menus = ref([])
 const activities = ref([])
+// 发现趋势卡片（iBPro 登录态实测 2 张）
+const trendCards = [
+  { name: '天下归一', img: trendTianxia },
+  { name: '铠甲战神', img: trendArmor }
+]
 const goodsTabs = ['关注', '热门', '首发']
 const goodsTab = ref('首发')
 const goodsList = ref([])
 const toast = reactive({ show: false, text: '' })
+// 公告通知弹窗（iBPro 铃铛点击实测：不跳页，弹窗展示公告）
+const showNoticeModal = ref(false)
+// 只展示有真实正文的公告（详情页数据源），按发布时间倒序，"前往查看"能落到真公告
+const noticeModalList = ref(
+  Object.entries(noticeDetailMap)
+    .map(([id, d]) => ({ id, title: d.title, createtime: d.createtime }))
+    .sort((a, b) => b.createtime - a.createtime)
+)
+
+// 金刚区横向滑动指示条：轨道20px、滑块10px，滑块在 0~10px 间随滚动比例移动
+const kkInner = ref(null)
+const kkThumbOffset = ref(0)
+function onKkScroll() {
+  const el = kkInner.value
+  if (!el) return
+  const max = el.scrollWidth - el.clientWidth
+  const ratio = max > 0 ? el.scrollLeft / max : 0
+  kkThumbOffset.value = ratio * 10
+}
 
 const currentNotice = computed(() => notices.value[noticeIndex.value] || '')
 
@@ -266,7 +344,13 @@ function onSearch() { router.push({ path: '/pages/market/search' }) }
 function onService() { router.push({ path: '/pages/my/service' }) }
 function onNotice() { router.push({ path: '/pages/notice/noticeDetails', query: { id: 54 } }) }
 function onNoticeMore() { router.push({ path: '/pages/notice/notice' }) }
-function onBell() { router.push({ path: '/pages/notice/notice' }) }
+// iBPro 铃铛实测：不跳转，弹出"公告通知"弹窗
+function onBell() { showNoticeModal.value = true }
+function onNoticeReadAll() { showToast('已全部标为已读') }
+function onNoticeDetail(item) {
+  showNoticeModal.value = false
+  router.push({ path: '/pages/notice/noticeDetails', query: { id: item.id } })
+}
 function onMenu(m) {
   // 原站金刚区实测：直接用菜单自带的 path 跳转（mock 里已记录原站真实路径）
   // 路径与本地路由名有差异的，逐项映射到本地已实现的页面
@@ -275,6 +359,7 @@ function onMenu(m) {
     '抽奖转盘': '/pages/lottery/lottery1',     // 原站 lottery?id=1 → 本地转盘页
     '邀请好友': '/pages/invitation/invitation',
     '每日签到': '/pages/sign/index',
+    '凤羽商城': '/pages/shop/shop',     // iBPro 金刚区第5项 → 本地积分商城页（后续按兑换商城1:1重做）
   }
   if (m.name === '抽签') {
     // 全民抽签发售（按 h5.kezhi.xyz 实测复刻，见 docs/08）
@@ -334,7 +419,7 @@ function onTabSwitch(item) {
   height: 44px;
   display: flex;
   align-items: center;
-  padding: 0 19px;
+  padding: 0 14px 0 19px;
   gap: 12px;
   background: var(--t-bg-fff);
   z-index: 10;
@@ -344,7 +429,7 @@ function onTabSwitch(item) {
   flex: 1;
   height: 31px;
   background: var(--t-bg-f5f5f5);
-  border-radius: 15px;
+  border-radius: 6px; /* 对齐 iBPro 搜索框圆角 6px */
   display: flex;
   align-items: center;
   padding: 0 10px;
@@ -363,10 +448,10 @@ function onTabSwitch(item) {
   color: #becacc;
 }
 
-/* 顶部右侧图标：原站实测均为 23×23，间距 13px */
+/* 顶部右侧图标：18×18（按用户要求比 iBPro 的 16px 大 2px），图标间距16px、右边距14px */
 .bar-icon {
-  width: 23px;
-  height: 23px;
+  width: 18px;
+  height: 18px;
   object-fit: contain;
   cursor: pointer;
 }
@@ -374,7 +459,7 @@ function onTabSwitch(item) {
 .bell-wrap {
   position: relative;
   display: flex;
-  margin-left: 1px; /* 搜索栏 gap 12 + 1 = 原站实测间距 13px */
+  margin-left: 4px; /* 搜索栏 gap 12 + 4 = iBPro 实测图标间距 16px */
 }
 
 /* 下载APP条：原站实测 fixed 43px、半透明黑罩 rgba(0,0,0,0.3)、z-index 999，
@@ -537,10 +622,11 @@ function onTabSwitch(item) {
   flex-shrink: 0;
 }
 
-/* 金刚区：原站实测 .mid-box(mt-20, h79, 纵向居中) + .action-box(flex 均分, pad 0 6px, 5项 flex:1 占满, 不可滑) */
+/* 金刚区：对标 iBPro——横向可左滑。实测参数：item 固定宽42px + gap31px + 左右padding21px
+   6项总宽 21+42*6+31*5+21 ≈ 448px > 375 屏宽，超出部分可左滑（不再是平分挤一排） */
 .kingkong {
   height: 79px;
-  margin-top: 20px;
+  margin-top: 17px; /* iBPro 实测：公告条底→金刚区顶 17px */
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -549,12 +635,21 @@ function onTabSwitch(item) {
 .kingkong-inner {
   display: flex;
   flex-wrap: nowrap;
-  justify-content: space-between;
-  padding: 0 6px;
+  justify-content: flex-start;
+  gap: 31px;
+  padding: 0 21px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.kingkong-inner::-webkit-scrollbar {
+  display: none;
 }
 
 .kk-item {
-  flex: 1 1 0%;
+  flex: 0 0 42px;
+  width: 42px;
   height: 59px;
   display: flex;
   flex-direction: column;
@@ -563,8 +658,8 @@ function onTabSwitch(item) {
 }
 
 .kk-icon {
-  width: 37px;
-  height: 37px;
+  width: 38px;
+  height: 38px;
   object-fit: contain;
 }
 
@@ -576,19 +671,42 @@ function onTabSwitch(item) {
 
 .kk-name {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
   color: var(--t-kk-name);
+}
+
+/* 金刚区横向滑动指示条：对标 iBPro——轨道 20×3 灰#ccc 居中，滑块 10×3 白#fff */
+.menu-scroll-track {
+  width: 20px;
+  height: 3px;
+  margin: 10px auto 0;
+  border-radius: 3px;
+  background: #cccccc;
+  overflow: hidden;
+}
+.menu-scroll-thumb {
+  display: block;
+  width: 10px;
+  height: 3px;
+  border-radius: 3px;
+  background: #ffffff;
+  will-change: transform;
 }
 
 /* 精彩活动 */
 .activity-section {
-  margin-top: 10px;
+  margin-top: 5px;
 }
 
+/* 与发现趋势标题同一套字体（iBPro 实测：PingFang SC 优先 / 16px / 600 / 22px / #000） */
 .section-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--t-fg-1a1a1a);
+  font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  color: #000;
   padding: 0 12px 4px;
 }
 
@@ -596,7 +714,7 @@ function onTabSwitch(item) {
   display: flex;
   gap: 12px;
   overflow-x: auto;
-  padding: 8px 12px;
+  padding: 8px 12px 18px;
   scrollbar-width: none;
 }
 
@@ -667,11 +785,49 @@ function onTabSwitch(item) {
   color: #c8891a;
 }
 
+/* 发现趋势（iBPro 登录态实测）：标题16px/600/#000，横滑卡片 188×134 圆角10 间距16 */
+.trend-section {
+  margin-top: 0;
+  background: #fff;
+}
+.trend-title {
+  margin: 0;
+  padding: 6px 14px 0;
+  font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  color: #000;
+}
+.trend-scroll {
+  width: 375px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+.trend-scroll::-webkit-scrollbar {
+  display: none;
+}
+.trend-list {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  padding: 14px 14px 12px;
+}
+.trend-card {
+  width: 188px;
+  height: 134px;
+  flex: 0 0 188px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
 /* 商品列表 Tabs */
 .goods-tabs {
   display: flex;
   gap: 26px;
-  padding: 16px 12px 0;
+  padding: 10px 12px 0;
 }
 
 .goods-tab {
@@ -833,5 +989,105 @@ function onTabSwitch(item) {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+/* ===== 公告通知弹窗（iBPro 铃铛点击实测 1:1） ===== */
+.notice-modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+}
+.notice-modal {
+  width: 301px;
+  box-sizing: border-box;
+  padding: 5px 18px 18px;
+  border-radius: 14px;
+  background: linear-gradient(215.56deg, #fff4d6 0%, #ffffff 24.614%, #ffffff 100%);
+  box-shadow: 0 10px 21px 2px rgba(0, 0, 0, 0.05);
+}
+.nm-header {
+  display: flex;
+  align-items: flex-start;
+  height: 67px;
+}
+.nm-mascot {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.nm-heading {
+  margin: 14px 0 0;
+  font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  color: #14151a;
+}
+.nm-read-all {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  margin-top: 17px;
+  gap: 4px;
+}
+.nm-read-all-icon {
+  width: 13px;
+  height: 13px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.nm-read-all-text {
+  font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+  color: rgba(20, 21, 26, 0.5);
+}
+.nm-list {
+  padding-top: 0;
+}
+.nm-item {
+  font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #14151a;
+  cursor: pointer;
+}
+.nm-actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 31px;
+}
+.nm-btn {
+  width: 128px;
+  height: 40px;
+  border-radius: 8px;
+  font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 40px;
+  text-align: center;
+  cursor: pointer;
+  padding: 0;
+}
+.nm-btn-cancel {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #e7e7e7;
+  box-sizing: border-box;
+}
+.nm-btn-primary {
+  background: #ffc833;
+  color: #000000;
+  border: 0;
 }
 </style>

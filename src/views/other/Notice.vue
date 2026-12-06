@@ -112,7 +112,7 @@ usePullRefresh(async () => { await new Promise((r) => setTimeout(r, 500)) }, { t
 .nt-tab.on { color: var(--t-fg-161616); font-weight: 700; }
 .nt-tab.on::after { content: ''; position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); width: 18px; height: 2px; background: #fbc72b; border-radius: 2px; }
 /* 搜索框：市场页同款（白底 + 边框 #E6E8EE + 圆角17，占位"搜索关键词..." 13px #8B93A7） */
-.nt-search { height: 34px; margin: 6px 16px 0; background: var(--t-bg-fff); border: 1px solid #e6e8ee; border-radius: 17px; box-sizing: border-box; display: flex; align-items: center; padding: 0 10px; color: #8b93a7; font-size: 13px; gap: 6px; }
+.nt-search { height: 34px; margin: 6px 16px 0; background: var(--t-bg-fff); border: 1px solid #e6e8ee; border-radius: 6px; /* 按用户要求圆角改 6px */ box-sizing: border-box; display: flex; align-items: center; padding: 0 10px; color: #8b93a7; font-size: 13px; gap: 6px; }
 /* 二级分类行：14px，gap 8，选中黄底 #FCC82B 圆角8 */
 .nt-cats { display: flex; gap: 8px; padding: 14px 16px 0; overflow-x: auto; scrollbar-width: none; }
 .nt-cats::-webkit-scrollbar { display: none; }
