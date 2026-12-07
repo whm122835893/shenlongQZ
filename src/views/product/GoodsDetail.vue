@@ -100,7 +100,6 @@ import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getProductDetail } from '@/api'
 import { checkEntitlement } from '@/utils/drawEntitlement'
-import publisherLogo from '@/assets/images/product/publisher_logo.png'
 import creatorAvatar from '@/assets/images/product/creator_avatar.png'
 
 const route = useRoute()

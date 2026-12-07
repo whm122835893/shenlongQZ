@@ -42,10 +42,6 @@ export function clearEntitlement() {
 }
 
 /** 是否已授予中签权益 */
-export function hasEntitlement() {
-  const e = read()
-  return !!(e && e.won)
-}
 
 /**
  * 校验购买资格

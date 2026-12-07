@@ -93,7 +93,6 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getSellBegInfo } from '@/api'
 import searchNiuji from '@/assets/images/market/search_niuji.jpg'
 
 const route = useRoute()

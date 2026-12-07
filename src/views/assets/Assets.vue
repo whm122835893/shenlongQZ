@@ -1,5 +1,36 @@
 <template>
   <div class="as-page">
+    <!-- 资产概览头（对齐 Reality Box 资产页：标题+大总数+四项统计+钱包/售出卡片） -->
+    <div class="as-head">
+      <div class="as-title">我的资产(项)</div>
+      <div class="as-stats">
+        <div class="as-total">{{ total }}</div>
+        <div class="as-stat-group">
+          <div v-for="s in statItems" :key="s.label" class="as-stat">
+            <div class="as-stat-label">{{ s.label }}</div>
+            <div class="as-stat-num">{{ s.num }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="as-cards">
+        <div class="as-card" @click="goWallet">
+          <svg class="as-card-icon" viewBox="0 0 24 24" fill="none" stroke="#FCC843" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2" />
+            <path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2z" />
+            <circle cx="16.5" cy="14.5" r="1.2" fill="#FCC843" stroke="none" />
+          </svg>
+          <span>我的钱包</span>
+        </div>
+        <div class="as-card" @click="onSellRecord">
+          <svg class="as-card-icon" viewBox="0 0 24 24" fill="none" stroke="#FCC843" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" />
+            <path d="M9 12h6M9 16h6" />
+          </svg>
+          <span>售出记录</span>
+        </div>
+      </div>
+    </div>
+
     <!-- 顶部主 Tab：数字资产 / 实物资产 / 第三方资产（原站 .main-tabs 实测：高73px，文字16px，
          选中 #161616 加粗 + 31×3 黄条 #FCC843，未选中 #B6B6B6） -->
     <div class="main-tabs">
@@ -127,7 +158,6 @@ import { useRouter } from 'vue-router'
 import { usePullRefresh } from '@/composables/usePullRefresh'
 import { getMyCollection, getCollectionInstances } from '@/api/index.js'
 import CompoundTabBar from '@/components/CompoundTabBar.vue'
-import searchEmpty from '@/assets/images/assets/search_empty.png'
 
 const router = useRouter()
 
@@ -144,6 +174,30 @@ let toastTimer = null
 
 // 藏品实例浮层状态
 const sheet = ref({ visible: false, name: '', image: '', list: [] })
+
+// 资产概览统计（对齐 Reality Box：总数 + 藏品/盲盒/实物/秒转四项）
+// 本站仅有藏品资产：藏品数=各藏品持有数之和；盲盒/实物/秒转当前为 0 [假设]
+const total = ref(0)
+const statItems = ref([
+  { label: '藏品', num: 0 },
+  { label: '盲盒', num: 0 },
+  { label: '实物', num: 0 },
+  { label: '秒转', num: 0 },
+])
+
+function loadStats(rows) {
+  const sum = rows.reduce((acc, r) => acc + (r.num || 0), 0)
+  total.value = sum
+  statItems.value[0].num = sum
+}
+
+function goWallet() {
+  router.push({ path: '/pages/wallet/wallet' })
+}
+
+function onSellRecord() {
+  router.push({ path: '/pages/consignments/sellRecord' })
+}
 
 async function openInstances(row) {
   const res = await getCollectionInstances(row.collection_id)
@@ -170,6 +224,7 @@ async function loadList() {
     let rows = res.data.data || []
     if (onlyCompound.value) rows = rows.filter((r) => r.can_compound === 1)
     list.value = rows
+    if (!keyword.value && !onlyCompound.value) loadStats(res.data.data || [])
   } else {
     list.value = []
   }
@@ -222,6 +277,85 @@ function onTabSwitch(item) {
   min-height: 100vh;
   background: var(--t-bg-fff);
   padding-bottom: 64px;
+}
+
+/* ==== 资产概览头（对齐 Reality Box 实测：标题12px/600、大总数约56px/800、
+     统计标签13px #8a8a8a + 数字17px/600、钱包卡片灰底圆角12） ==== */
+.as-head {
+  padding: 16px 16px 0;
+}
+
+.as-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--t-fg-000);
+}
+
+.as-stats {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.as-total {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--t-fg-000);
+  font-family: 'DIN Alternate', 'Bebas Neue', sans-serif;
+}
+
+.as-stat-group {
+  display: flex;
+  gap: 18px;
+}
+
+.as-stat {
+  text-align: center;
+}
+
+.as-stat-label {
+  font-size: 13px;
+  color: #8a8a8a;
+}
+
+.as-stat-num {
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--t-fg-000);
+}
+
+/* 钱包/售出记录卡片：两张并排，灰底圆角12，黄图标+黑字 */
+.as-cards {
+  display: flex;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.as-card {
+  flex: 1;
+  height: 48px;
+  border-radius: 12px;
+  background: #f5f5f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--t-fg-161616);
+  cursor: pointer;
+}
+
+[data-theme='dark'] .as-card {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.as-card-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
 }
 
 /* ==== 以下样式值均取自原站资产页 DOM 实测 ==== */

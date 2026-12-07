@@ -59,7 +59,6 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import emptyImg from '@/assets/images/consign/search_empty.png'
 const router = useRouter()
 const inviteCode = ref('')
 const toast = ref('')

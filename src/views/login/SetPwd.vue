@@ -29,7 +29,7 @@ function confirm() {
 <style scoped>
 .sp-page { min-height: 100vh; background: var(--t-bg-fff); }
 /* 原站实测：标题 x=41 y=71 18px；字段 x=61 y=257/329 w=268；提示 y=368 10px；确认 y=458 w=300 h=49 */
-.sp-title { position: absolute; left: 41px; top: 66px; font-size: 18px; font-weight: 600; color: var(--t-fg-111); }
+.sp-title { position: absolute; left: 41px; top: calc(66px + env(safe-area-inset-top)); font-size: 18px; font-weight: 600; color: var(--t-fg-111); }
 .sp-body { padding: 245px 61px 0; }
 .sp-field { height: 72px; border-bottom: 1px solid var(--t-bd-eee); display: flex; align-items: center; }
 .sp-field input { flex: 1; border: none; outline: none; font-size: 14px; color: var(--t-fg-111); background: transparent; }

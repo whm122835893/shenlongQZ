@@ -23,7 +23,6 @@
 
 <script setup>
 import { useRouter } from 'vue-router'
-import emptyImg from '@/assets/images/consign/search_empty.png'
 const router = useRouter()
 const heads = ['昵称', '加入时间', '首次交易日期', '总交易金额', '本自然月交易金额']
 function goBack() { router.back() }

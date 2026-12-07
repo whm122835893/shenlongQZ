@@ -22,7 +22,6 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import emptyImg from '@/assets/images/home/search-empty.png'
 const router = useRouter()
 const tabs = ['全部', '委托中', '已成交', '已取消']
 const cur = ref('全部')

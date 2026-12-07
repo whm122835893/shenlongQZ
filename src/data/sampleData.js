@@ -18,7 +18,7 @@ import qbanlong from '@/assets/images/goods_qbanlong.jpg'
 import colKungfu from '@/assets/images/assets/col_kungfu.jpg'
 
 /** 藏品/商品示例库（供市值排行复用） */
-export const SAMPLE_GOODS = [
+const SAMPLE_GOODS = [
   { id: 1, name: '辰龙', image: qbanlong, total: 10000, flux: 6200, price: '298.00', series: '神龙系列', level: 'SSR' },
   { id: 2, name: '子鼠', image: baozhu, total: 100000, flux: 53018, price: '25.00', series: '龙珠系列', level: 'SR' },
   { id: 3, name: '酉鸡', image: fenghuang, total: 6666, flux: 6666, price: '350.00', series: '神兽系列', level: 'SSR' },

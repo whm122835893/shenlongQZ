@@ -31,13 +31,29 @@
         </div>
       </div>
 
-      <!-- 系统组 -->
+      <!-- 系统组（退出登录移出列表，对齐 Reality Box：独立居中胶囊按钮） -->
       <div class="set-group-title">系统</div>
       <div class="set-group">
         <div class="set-row" v-for="item in sysGroup" :key="item.label" @click="onItem(item)">
           <img class="set-icon" :src="item.icon" alt="" />
           <span class="set-label">{{ item.label }}</span>
           <img class="set-arrow" :src="arrowRight" alt=">" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 退出登录：列表外单独居中灰胶囊（对齐 Reality Box 设置页实测：bg #F6F6F6、全圆角、黑字） -->
+    <div class="logout-wrap">
+      <div class="logout-btn" @click="showLogout = true">退出登录</div>
+    </div>
+
+    <!-- 退出确认弹窗（对齐 Reality Box：居中白卡 + 取消灰胶囊 / 确认品牌黄胶囊） -->
+    <div v-if="showLogout" class="lo-mask" @click="showLogout = false">
+      <div class="lo-dialog" @click.stop>
+        <div class="lo-text">您确定要退出当前账号吗?</div>
+        <div class="lo-actions">
+          <div class="lo-btn lo-cancel" @click="showLogout = false">取消</div>
+          <div class="lo-btn lo-confirm" @click="doLogout">确认</div>
         </div>
       </div>
     </div>
@@ -74,7 +90,6 @@ import privacyIcon from '@/assets/images/set/icon_privacy_light.png'
 import versionIcon from '@/assets/images/set/icon_version_info_light.png'
 import aboutIcon from '@/assets/images/set/icon_about_us_light.png'
 import deleteIcon from '@/assets/images/set/icon_delete_account_light.png'
-import logoutIcon from '@/assets/images/set/icon_logout_light.png'
 import arrowRight from '@/assets/images/set/arrow_right.png'
 
 const router = useRouter()
@@ -106,8 +121,15 @@ const aboutGroup = [
 ]
 const sysGroup = [
   { label: '注销账号', icon: deleteIcon, route: '/pages/my/cancellation' },
-  { label: '退出登录', icon: logoutIcon, route: '' },
 ]
+// 退出登录（对齐 Reality Box：确认弹窗 → 清 token → 回登录页）
+const showLogout = ref(false)
+function doLogout() {
+  showLogout.value = false
+  localStorage.removeItem('token')
+  router.replace('/pages/login/login')
+}
+
 function goBack() { router.back() }
 function onItem(item) {
   if (item.action === 'theme') { showThemeSheet.value = true; return }
@@ -118,7 +140,64 @@ function onItem(item) {
 </script>
 
 <style scoped>
-.set-page { min-height: 100vh; background: var(--t-bg-fff); }
+/* viewport-fit=cover 下真机状态栏会压住内容，顶部按安全区留白（白底自然延伸到状态栏） */
+.set-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: var(--t-bg-fff);
+  padding-top: env(safe-area-inset-top);
+}
+
+/* 退出登录：居中灰胶囊（对齐 Reality Box 实测 bg #F6F6F6、全圆角、黑字 500） */
+.logout-wrap { display: flex; justify-content: center; padding: 28px 0 40px; }
+.logout-btn {
+  min-width: 171px;
+  height: 37px;
+  border-radius: 18px;
+  background: #f6f6f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--t-fg-000);
+  cursor: pointer;
+}
+[data-theme='dark'] .logout-btn { background: rgba(255, 255, 255, 0.1); }
+
+/* 退出确认弹窗：居中白卡 + 灰/黄双胶囊（对齐 Reality Box） */
+.lo-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lo-dialog {
+  width: 280px;
+  background: var(--t-bg-fff);
+  border-radius: 14px;
+  padding: 26px 20px 20px;
+  box-sizing: border-box;
+}
+.lo-text { text-align: center; font-size: 15px; font-weight: 600; color: var(--t-fg-000); }
+.lo-actions { display: flex; justify-content: center; gap: 14px; margin-top: 22px; }
+.lo-btn {
+  width: 104px;
+  height: 37px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lo-cancel { background: #f6f6f6; color: var(--t-fg-999); }
+[data-theme='dark'] .lo-cancel { background: rgba(255, 255, 255, 0.1); }
+.lo-confirm { background: #fcc843; color: var(--t-fg-000); }
 .nav-bar { position: relative; height: 44px; display: flex; align-items: center; justify-content: center; }
 .nav-back { position: absolute; left: 16px; width: 26px; height: 44px; display: flex; align-items: center; }
 .nav-back img { width: 10px; height: 18px; object-fit: contain; }

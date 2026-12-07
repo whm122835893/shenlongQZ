@@ -136,8 +136,64 @@ export const mockDB = {
       order_status: 3,
       pay_expire: 300,
     },
+    /** 售出记录（sell_record：本账号作为卖方的成交记录） */
+    {
+      id: 176001,
+      order_sn: '2026120309187',
+      user_id: 50051,
+      goods_name: '寅虎',
+      goods_cover_image: colKungfu,
+      series_id: 2,
+      goods_id: 61,
+      goods_type: 2,
+      price: '39.90',
+      num: 1,
+      total_price: '39.90',
+      pay_time: 1764568720,
+      transaction_id: 'HX2026120309187092',
+      createtime: 1764568720,
+      updatetime: 1764568720,
+      deleted: 0,
+      batch_id: 4,
+      pay_scene: 'H5',
+      pay_way: 'huifu',
+      order_from: 2,
+      order_type: 2,
+      order_status: 1,
+      pay_expire: 300,
+    },
+    {
+      id: 176002,
+      order_sn: '2026112914033',
+      user_id: 50051,
+      goods_name: '申猴',
+      goods_cover_image: colWukong,
+      series_id: 2,
+      goods_id: 62,
+      goods_type: 2,
+      price: '29.90',
+      num: 1,
+      total_price: '29.90',
+      pay_time: 1764225600,
+      transaction_id: 'HX2026112914033865',
+      createtime: 1764225600,
+      updatetime: 1764225600,
+      deleted: 0,
+      batch_id: 4,
+      pay_scene: 'H5',
+      pay_way: 'huifu',
+      order_from: 2,
+      order_type: 2,
+      order_status: 1,
+      pay_expire: 300,
+    },
   ],
   orderSeq: 175866,
+}
+
+/** 按账号（用户名或手机号）查找用户 —— mock 登录接口内部使用 */
+function findUserByAccount(account) {
+  return mockDB.users.find((u) => u.username === account || u.mobile === account)
 }
 
 export function ok(msg, data) {
@@ -213,6 +269,26 @@ export const mockRoutes = {
     if (saved.avatar) userinfo.avatar = saved.avatar
     // 同时平铺到 data 顶层，兼容按原站 data=用户对象读取的页面（Info/My）
     return ok('用户信息', { ...userinfo, userinfo })
+  },
+
+  /** 售出记录（本账号作为卖方的成交记录，对齐 Reality Box 资产页「售出记录」入口） */
+  'POST /api/user/sellRecord': (body, headers) => {
+    const user = currentUser()
+    if (!user) return fail('请先登录', { code: 401 })
+    const rows = mockDB.orders
+      .filter((o) => o.user_id === user.id && o.order_type === 2)
+      .map((o) => ({
+        id: o.id,
+        order_sn: o.order_sn,
+        goods_name: o.goods_name,
+        goods_cover_image: o.goods_cover_image,
+        price: o.price,
+        num: o.num,
+        total_price: o.total_price,
+        createtime: o.createtime,
+        order_status: o.order_status,
+      }))
+    return ok('售出记录', { list: { data: rows, total: rows.length }, total_price: rows.reduce((a, o) => a + Number(o.total_price || 0), 0).toFixed(2) })
   },
 
   /** 修改个人资料（原站实测 POST /api/user/profile，body {nickname?/avatar?}） */
@@ -369,6 +445,68 @@ export const mockRoutes = {
         stock: 1,
         classify: 'regular',
         type: '10',
+      },
+      {
+        // 分解活动（塞波岛活动中心「分解活动」tab，时间动态生成保证演示态）
+        id: 31,
+        title: '《辰龙》限定分解活动',
+        image: youlongCompound,
+        start_time: Date.now() - 3600000,
+        end_time: Date.now() + 86400000,
+        activity_id: 1,
+        description: '《辰龙》限定分解活动',
+        is_auto: 0, is_delay: 0, is_advance: 0, advance_date: 0, delay_date: 0,
+        real_start_time: Date.now() - 3600000,
+        real_end_time: Date.now() + 86400000,
+        stock: 1,
+        classify: 'decompose',
+        type: '20',
+      },
+      {
+        id: 32,
+        title: '《卯兔》分解回馈活动',
+        image: guihuaCompound,
+        start_time: 1795838400000,
+        end_time: 1795842000000,
+        activity_id: 1,
+        description: '《卯兔》分解回馈活动',
+        is_auto: 0, is_delay: 0, is_advance: 0, advance_date: 0, delay_date: 0,
+        real_start_time: 1795838400000,
+        real_end_time: 1795842000000,
+        stock: 1,
+        classify: 'decompose',
+        type: '20',
+      },
+      {
+        // 置换活动（塞波岛活动中心「置换活动」tab）
+        id: 41,
+        title: '生肖系列置换活动',
+        image: youlongCompound,
+        start_time: Date.now() - 3600000,
+        end_time: Date.now() + 86400000 * 3,
+        activity_id: 1,
+        description: '生肖系列置换活动',
+        is_auto: 0, is_delay: 0, is_advance: 0, advance_date: 0, delay_date: 0,
+        real_start_time: Date.now() - 3600000,
+        real_end_time: Date.now() + 86400000 * 3,
+        stock: 1,
+        classify: 'exchange',
+        type: '30',
+      },
+      {
+        id: 42,
+        title: '限量周边置换活动',
+        image: guihuaCompound,
+        start_time: 1795838400000,
+        end_time: 1795842000000,
+        activity_id: 1,
+        description: '限量周边置换活动',
+        is_auto: 0, is_delay: 0, is_advance: 0, advance_date: 0, delay_date: 0,
+        real_start_time: 1795838400000,
+        real_end_time: 1795842000000,
+        stock: 1,
+        classify: 'exchange',
+        type: '30',
       },
     ],
   }),

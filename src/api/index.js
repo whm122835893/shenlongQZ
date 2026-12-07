@@ -84,6 +84,10 @@ export const getCollectionInstances = (collectionId) =>
 export const getCollectionDetail = (id) =>
   request({ url: `/api/user_collection/user_collection/detail/ids/${id}`, method: 'POST', data: {} })
 
+/** 售出记录（资产页「售出记录」入口，本账号作为卖方的成交记录） */
+export const getSellRecords = () =>
+  request({ url: '/api/user/sellRecord', method: 'POST', data: {} })
+
 /** 市场藏品详情（市场列表行点击进入） */
 export const getMarketGoodsDetail = (id, type = 2) =>
   request({ url: '/api/market/market/marketGoodsDetail', method: 'POST', data: { id, type } })
@@ -145,39 +149,19 @@ export const getGiftRecords = (page = 1) =>
   request({ url: '/api/market/trade/tradingInformation', method: 'POST', data: { status: 4, page } })
 
 /** 确认出售信息（原站 /api/market/trade/getSellCollectionInfo） */
-export const getSellBegInfo = (data = {}) =>
-  request({ url: '/api/market/trade/getSellCollectionInfo', method: 'POST', data })
 
 /** 第4批：我的求购列表 / 详情 */
-export const getBegBuyOrderList = (data = {}) =>
-  request({ url: '/api/market/trade/begBuyOrderList', method: 'POST', data })
-export const getBegBuyOrderInfo = (id) =>
-  request({ url: '/api/market/trade/begBuyOrderInfo', method: 'POST', data: { id } })
 
 /** 第4批：我的委托列表 / 详情 */
-export const getMyOrderList = (data = {}) =>
-  request({ url: '/api/market/Prepayment/myOrderlist', method: 'POST', data })
-export const getMyOrderInfo = (id) =>
-  request({ url: '/api/market/Prepayment/myOrderInfo', method: 'POST', data: { id } })
 
 /** 第4批：市场订单详情 / 转赠订单详情 */
-export const getSaleMarketOrderDetail = (id) =>
-  request({ url: '/api/order/order/saleMarketOrderDetail', method: 'POST', data: { id } })
-export const getGiveOrderDetail = (id) =>
-  request({ url: `/api/order/order/giveOrderDetail/ids/${id}`, method: 'POST', data: {} })
 
 /** 第6批：开盒记录 / 合成记录 / 合成详情 / 玩法详情 */
-export const getBlindBoxOpenLog = (data = {}) =>
-  request({ url: '/api/box/blind_box/openlog', method: 'POST', data })
-export const getSynthesisRecordList = (data = {}) =>
-  request({ url: '/api/synthesis/recordList', method: 'POST', data })
 export const getSynthesisRecordInfo = (id) =>
   request({ url: '/api/synthesis/recordInfo', method: 'POST', data: { id } })
 export const getSynthesisPlayInfo = (data = {}) =>
   request({ url: '/api/synthesis/playInfo', method: 'POST', data: typeof data === 'object' ? data : { id: data } })
 /** 合成材料组（点活动卡片弹"请选择合成材料"） */
-export const getSynthesisMaterial = (data = {}) =>
-  request({ url: '/api/synthesis/material', method: 'POST', data })
 /** 选藏品弹窗（一键放入材料时调，返回需要购买/已拥有的藏品） */
 export const getSynthesisSelectCollection = (data = {}) =>
   request({ url: '/api/synthesis/selectCollection', method: 'POST', data })

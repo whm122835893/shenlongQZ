@@ -38,18 +38,18 @@
         <div class="oc-head">
           <span class="oc-sn">订单编号：{{ maskSn(o.order_sn) }}</span>
           <svg class="copy-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#999" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-          <span class="oc-status">{{ statusText(o) }}</span>
+          <span class="oc-status" :class="{ amber: [1, 7].includes(o.order_status) }">{{ statusText(o) }}</span>
           <span v-if="o.order_status === 1" class="oc-countdown">{{ countdownText(o) }}</span>
         </div>
         <div class="oc-body">
           <img class="oc-img" :src="o.goods_cover_image" :alt="o.goods_name" />
           <div class="oc-goods">
             <div class="oc-name">{{ o.goods_name }}</div>
-            <div class="oc-num">数量 {{ o.num }}</div>
+            <div class="oc-time-sub">{{ fmtTime(o.createtime) }}</div>
           </div>
         </div>
         <div class="oc-foot">
-          <span class="oc-time">{{ fmtTime(o.createtime) }}</span>
+          <span class="oc-pay-label">应付款</span>
           <span class="oc-price"><span class="oc-price-sym">¥</span> {{ o.total_price }}</span>
         </div>
       </div>
@@ -246,6 +246,8 @@ function onTabSwitch(item) {
   display: flex;
   align-items: center;
   gap: 5px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid #ececec;
 }
 
 .oc-sn {
@@ -260,6 +262,9 @@ function onTabSwitch(item) {
   color: #5b5b5b;
 }
 
+/* 进行中状态（待付款/转入中）用黄色强调，参考 iBox 订单卡 */
+.oc-status.amber { color: #f5a623; }
+
 .oc-countdown {
   font-size: 12px;
   color: var(--t-fg-666);
@@ -272,22 +277,22 @@ function onTabSwitch(item) {
   align-items: stretch;
 }
 
-/* 原站商品图为竖版小图（截图实测约 27×47、圆角 4、浅灰底） */
+/* 缩略图统一 42×42 正方形（长图按中心裁切成方形），对齐 iBox 参考样式 */
 .oc-img {
-  width: 27px;
-  height: 47px;
-  border-radius: 4px;
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
   object-fit: cover;
   background: #f3f4f6;
   flex-shrink: 0;
 }
 
-/* 名称顶部对齐、数量沉底，纵向撑满图高（与原站一致） */
+/* 名称 + 时间两行，相对缩略图垂直居中（对齐 iBox 订单卡） */
 .oc-goods {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  height: 47px;
+  justify-content: center;
+  align-self: stretch;
 }
 
 .oc-name {
@@ -296,21 +301,23 @@ function onTabSwitch(item) {
   font-weight: 600;
 }
 
-.oc-num {
-  font-size: 13px;
-  color: #181818;
+.oc-time-sub {
+  font-size: 12px;
+  color: #999999;
+  margin-top: 7px;
 }
 
 .oc-foot {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 6px;
   margin-top: 12px;
 }
 
-.oc-time {
+.oc-pay-label {
   font-size: 12px;
-  color: #999999;
+  color: #666666;
 }
 
 .oc-price {

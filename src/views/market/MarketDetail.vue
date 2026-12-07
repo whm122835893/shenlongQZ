@@ -116,78 +116,6 @@
       </div>
     </div>
 
-    <!-- 确认下单弹窗（原站 u-popup mode=bottom：数字藏品订单信息 + 产品卡 + 付款方式 + 立即支付） -->
-    <div v-if="showPop" class="pop-mask" @click.self="showPop = false">
-      <div class="pop-body">
-        <div class="pop-title">数字藏品订单信息</div>
-        <div class="pop-sub">付款后将按平台到款顺序排队发放</div>
-
-        <!-- 产品卡（原站 w-product-box：#f6f6f6 圆角14px，图54×54 + 名称 + 虚线 + 价格行） -->
-        <div class="po-card">
-          <div class="po-row">
-            <img class="po-img" :src="product.main_image" :alt="product.name" />
-            <div class="po-name">{{ product.name }}</div>
-          </div>
-          <div class="po-divider"></div>
-          <div class="po-price-row">
-            <span class="po-price-label">价格</span>
-            <span class="po-price-val">￥{{ totalPrice }}</span>
-          </div>
-        </div>
-
-        <!-- 付款方式（原站 PayType：F 圆标 28px + 钱包名 + 右侧黄勾选中） -->
-        <div class="po-card">
-          <div class="po-pay-title">付款方式</div>
-          <div
-            v-for="(ch, idx) in payChannels"
-            :key="ch.key"
-            class="pay-row"
-            :class="{ selected: payType === ch.pay_type && payWay === ch.pay_way }"
-            @click="changePayType(ch)"
-          >
-            <div class="pr-left">
-              <div class="pr-tag">{{ ch.letter }}</div>
-              <div class="pr-name">{{ ch.walletName }}</div>
-            </div>
-            <svg
-              v-if="payType === ch.pay_type && payWay === ch.pay_way"
-              viewBox="0 0 24 24"
-              width="16"
-              height="16"
-              fill="#FBC82B"
-            >
-              <path
-                d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1.2 14.5l-4-4 1.4-1.4 2.6 2.6 6-6 1.4 1.4-7.4 7.4z"
-              />
-            </svg>
-            <svg
-              v-else
-              viewBox="0 0 24 24"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="#c8c9cc"
-              stroke-width="1.6"
-            >
-              <circle cx="12" cy="12" r="9" />
-            </svg>
-          </div>
-        </div>
-
-        <!-- 立即支付（原站 w-button 610rpx，未选付款方式时禁用灰态） -->
-        <div class="pop-action">
-          <button
-            class="pop-btn"
-            :class="{ disabled: !payType }"
-            :disabled="!payType || submitting"
-            @click="onPay"
-          >
-            立即支付 ￥{{ totalPrice }}
-          </button>
-        </div>
-      </div>
-    </div>
-
     <div v-if="toast" class="toast">{{ toast }}</div>
   </div>
 </template>
@@ -198,7 +126,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { getMarketDetail, createMarketOrder } from '@/api'
 import backWhite from '@/assets/images/common/back_white.png'
 import copyDark from '@/assets/images/market/copy_dark.png'
-import loginIcon from '@/assets/images/product/login_icon.png'
 import shenlongLogo from '@/assets/images/my/logo.png'
 import copyrightImg from '@/assets/images/market/copyright.png'
 
@@ -206,13 +133,9 @@ const route = useRoute()
 const router = useRouter()
 
 const info = ref({})
-const showPop = ref(false)
-const payType = ref(null)
-const payWay = ref(null)
 const submitting = ref(false)
 const toast = ref('')
 let toastTimer = null
-let orderBaseInfo = null
 
 function showToast(text) {
   toast.value = text
@@ -247,21 +170,6 @@ const infoRows = computed(() => {
   return rows.filter((r) => r.label && r.value)
 })
 
-const payChannels = computed(() => {
-  const types = info.value.income_type || []
-  // 原站 formatPayName：huifu→huifu-m；快捷下单页实测展示「钱包F」
-  // 原站 formatPayName：huifu→huifu-m；快捷下单页实测展示「钱包F」（圆标 F）
-  return types.map((t) => ({
-    key: t,
-    pay_type: 4,
-    pay_way: t,
-    letter: t === 'huifu' ? 'F' : t.slice(0, 1).toUpperCase(),
-    walletName: t === 'huifu' ? '钱包F' : t,
-  }))
-})
-
-const totalPrice = computed(() => Number(product.value.price || 0).toFixed(2))
-
 /** 复制合约地址（原站 copy → $tools.copyText(info.user_collection.user_hash)） */
 function onCopyHash() {
   const hash = info.value.user_collection?.user_hash || ''
@@ -269,62 +177,15 @@ function onCopyHash() {
   showToast('复制成功')
 }
 
-/** 立即购买/抢购（原站 submitOrder：orderBaseInfo 组装 + localStorage confirmOrder + 打开弹窗） */
+/** 立即购买/抢购：跳转确认订单页（对齐 iBox 流程，type=2 为抢购） */
 function submitOrder(type) {
-  const d = info.value
-  orderBaseInfo = {
-    product: d.product,
-    income_type: d.income_type,
-    market_goods_id: d.id,
-    count: 1,
-    order_type: 2,
-    maxCount: 1,
-    type,
-  }
-  localStorage.setItem(
-    'confirmOrder',
-    JSON.stringify({
-      product: d.product,
-      income_type: d.income_type,
-      market_goods_id: d.id,
-      count: 1,
-      order_type: 2,
-      maxCount: 1,
-    }),
-  )
-  payType.value = null
-  payWay.value = null
-  showPop.value = true
+  router.push({
+    path: '/pages/order/confirmOrder',
+    query: { id: info.value.id, type },
+  })
 }
 
-function changePayType(ch) {
-  payType.value = ch.pay_type
-  payWay.value = ch.pay_way
-}
 
-/** 立即支付（原站 postCreateMarketOrder：{market_goods_id, pay_type, pay_way}；type=2 走 Rush 接口） */
-async function onPay() {
-  if (submitting.value) return
-  submitting.value = true
-  try {
-    const res = await createMarketOrder(
-      { market_goods_id: orderBaseInfo.market_goods_id, pay_type: payType.value, pay_way: payWay.value },
-      orderBaseInfo.type === 2,
-    )
-    if (res.code === 1) {
-      showPop.value = false
-      showToast('下单成功')
-      setTimeout(() => {
-        // 原站支付后进支付流程；此处 Mock 后跳订单列表（type=2 寄售订单）
-        router.push('/pages/order/list')
-      }, 1200)
-    } else {
-      showToast(res.msg || '下单失败')
-    }
-  } finally {
-    submitting.value = false
-  }
-}
 
 /* 滚动渐显导航标题（原站 mixin：scrollTop/200 透明度，>=120 显示藏品名） */
 function onScroll() {
@@ -342,7 +203,6 @@ onMounted(() => {
 watch(() => route.query.id, () => loadDetail())
 
 async function loadDetail() {
-  showPop.value = false
   const id = route.query.id
   const res = await getMarketDetail(id)
   if (res.code !== 1) {

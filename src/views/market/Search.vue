@@ -62,7 +62,6 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { SEARCH_GOODS } from '@/mock/marketChainData.js'
-import emptyImg from '@/assets/images/market/search_empty.png'
 
 const router = useRouter()
 const keyword = ref('')

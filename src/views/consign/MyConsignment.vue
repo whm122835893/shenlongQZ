@@ -19,7 +19,6 @@
 <script setup>
 import { useRouter } from 'vue-router'
 import { usePullRefresh } from '@/composables/usePullRefresh'
-import emptyImg from '@/assets/images/consign/search_empty.png'
 const router = useRouter()
 function goBack() { router.back() }
 // 下拉刷新（原站 mescroll：我的寄售可下拉重新加载）

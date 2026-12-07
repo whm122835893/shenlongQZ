@@ -45,10 +45,16 @@ const routes = [
     meta: { title: '藏品市场详情' },
   },
   {
+    // 确认订单页（寄售详情「立即购买/立即抢购」进入，对齐 iBox 确认订单页）
+    path: '/pages/order/confirmOrder',
+    name: 'ConfirmOrder',
+    component: () => import('@/views/order/ConfirmOrder.vue'),
+    meta: { title: '确认订单' },
+  },
+  {
     // 快捷下单页（市场详情底部「快捷下单」按钮进入）
     path: '/pages/market/fastOrder',
-    name: 'FastOrder',
-    component: () => import('@/views/market/FastOrder.vue'),
+    name: 'FastOrder',    component: () => import('@/views/market/FastOrder.vue'),
     meta: { title: '快捷下单' },
   },
   {
@@ -479,6 +485,12 @@ const routes = [
     name: 'MyConsignment',
     component: () => import('@/views/consign/MyConsignment.vue'),
     meta: { title: '我的寄售' },
+  },
+  {
+    path: '/pages/consignments/sellRecord',
+    name: 'SellRecord',
+    component: () => import('@/views/consign/SellRecord.vue'),
+    meta: { title: '售出记录' },
   },
   {
     path: '/pages/consignments/search',

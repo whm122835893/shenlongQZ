@@ -127,7 +127,9 @@ function goBack() {
 <style scoped>
 .se-page {
   min-height: 100vh;
+  box-sizing: border-box;
   background: var(--t-bg-fff);
+  padding-top: env(safe-area-inset-top);
   padding-bottom: 90px;
 }
 .se-header {

@@ -9,29 +9,37 @@
         </svg>
       </div>
       </div>
-      <div class="nav-title">合成中心</div>
+      <div class="nav-title">活动中心</div>
     </div>
 
-    <!-- 活动卡片列表（对齐塞波岛 colorfulMix 版式：左图右文 + 底部状态条，颜色保留本站） -->
+    <!-- 三分类 tab（对齐塞波岛活动中心：合成活动/分解活动/置换活动，选中黑体+黄色下划线） -->
+    <div class="cc-tabs">
+      <div
+        v-for="t in TABS"
+        :key="t.classify"
+        class="cc-tab"
+        :class="{ active: activeTab === t.classify }"
+        @click="activeTab = t.classify"
+      >
+        {{ t.name }}
+      </div>
+    </div>
+
+    <!-- 活动卡片列表（对齐塞波岛：浅灰底 + 白卡 + 左图右文 + 右下状态胶囊） -->
     <div class="cc-list">
       <div
-        v-for="act in activities"
+        v-for="act in filteredActivities"
         :key="act.id"
         class="cc-card"
         @click="onActivity(act)"
       >
-        <div class="cc-card-body">
-          <img class="cc-img" :src="act.image" :alt="act.title" />
-          <div class="cc-card-info">
-            <div class="cc-name">{{ act.title }}</div>
-            <div class="cc-time">{{ timeRangeOf(act) }}</div>
+        <img class="cc-img" :src="act.image" :alt="act.title" />
+        <div class="cc-card-info">
+          <div class="cc-name">{{ act.title }}</div>
+          <div class="cc-time">{{ timeRangeOf(act) }}</div>
+          <div class="cc-pill-row">
+            <span class="cc-pill" :class="{ off: !isActive(act) }">{{ statusTextOf(act) }}</span>
           </div>
-        </div>
-        <div class="cc-strip" @click.stop="onStatus(act)">
-          <span class="cc-status" :class="{ off: !isActive(act) }">{{ statusTextOf(act) }}</span>
-          <svg class="cc-arrow" viewBox="0 0 14 14" width="14" height="14">
-            <path d="M5 2.5 L9.5 7 L5 11.5" fill="none" stroke="#cccccc" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
         </div>
       </div>
 
@@ -54,6 +62,14 @@ const now = ref(Date.now())
 let toastTimer = null
 let tickTimer = null
 
+/** 三分类 tab（对齐塞波岛活动中心） */
+const TABS = [
+  { name: '合成活动', classify: 'regular' },
+  { name: '分解活动', classify: 'decompose' },
+  { name: '置换活动', classify: 'exchange' },
+]
+const activeTab = ref('regular')
+
 /** 原站合成中心时间格式：MM/DD HH:mm - MM/DD HH:mm */
 function fmt(md) {
   const d = new Date(md)
@@ -64,11 +80,11 @@ function timeRangeOf(act) {
   return `${fmt(act.real_start_time)} - ${fmt(act.real_end_time)}`
 }
 
-/** 状态文案与列表页统一：未开始=活动倒计时，进行中=活动进行中 · 参与合成，已结束=活动已结束 */
+/** 状态文案：胶囊短文案（进行中黄底 / 未开始·已结束灰底） */
 function statusTextOf(act) {
-  if (now.value < act.real_start_time) return '活动倒计时'
-  if (now.value > act.real_end_time) return '活动已结束'
-  return '活动进行中 · 参与合成'
+  if (now.value < act.real_start_time) return '未开始'
+  if (now.value > act.real_end_time) return '已结束'
+  return '进行中'
 }
 function isActive(act) {
   return now.value >= act.real_start_time && now.value <= act.real_end_time
@@ -88,17 +104,21 @@ onMounted(async () => {
 
 onUnmounted(() => clearInterval(tickTimer))
 
+const filteredActivities = computed(() =>
+  activities.value.filter((a) => (a.classify || 'regular') === activeTab.value)
+)
+
 function onActivity(act) {
-  // 原站实测：点击活动卡片 → 合成材料/详情页 schemeDetails
+  // 合成活动走原站实测流程 → schemeDetails；分解/置换为演示占位
+  if ((act.classify || 'regular') !== 'regular') {
+    showToast('该活动类型暂未开放，敬请期待')
+    return
+  }
   // play_id=活动id, classify=活动分类, grp=''
   router.push({
     path: '/pages/compound/schemeDetails',
     query: { play_id: act.id, classify: act.classify || 'regular', grp: '' },
   })
-}
-function onStatus(act) {
-  if (statusTextOf(act) === '倒计时') showToast('活动未开始')
-  else onActivity(act)
 }
 </script>
 
@@ -106,7 +126,7 @@ function onStatus(act) {
 /* ==== 版式对齐塞波岛 colorfulMix；配色保留本站：白底灰卡 ==== */
 .cc-page {
   min-height: 100vh;
-  background: var(--t-bg-fff);
+  background: #f7f8fa;
   padding-bottom: 31px;
 }
 
@@ -151,33 +171,68 @@ function onStatus(act) {
   color: var(--t-fg-1a1a1a);
 }
 
-/* 列表：y59 = navbar 44 + 15，左右 16，卡片间距 10（对齐塞波岛 gap 10） */
+/* 列表：navbar 44 + tabs 44 = 88 起，左右 16 */
 .cc-list {
-  padding: 59px 16px 0;
+  padding: 96px 16px 0;
 }
 
-/* 卡片：灰底（与合成列表页统一 #F8F8F8），圆角 8，上下两段 */
+/* 三分类 tab：白底 44px，选中黑体 15px + 底部 3px 黄条（对齐塞波岛） */
+.cc-tabs {
+  position: fixed;
+  top: 44px;
+  left: 0;
+  right: 0;
+  height: 44px;
+  background: var(--t-bg-fff);
+  display: flex;
+  z-index: 19;
+}
+
+.cc-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: #999;
+  cursor: pointer;
+  position: relative;
+}
+
+.cc-tab.active {
+  font-weight: 700;
+  color: var(--t-fg-1a1a1a);
+}
+
+.cc-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+  background: #ffc833;
+}
+
+/* 卡片：白卡圆角 12 浅描边，左图 88×88 圆角 8 + 右侧标题/时间/状态胶囊 */
 .cc-card {
-  background: var(--t-bg-f8f8f8);
-  border-radius: 8px;
-  overflow: hidden;
-  margin-bottom: 10px;
+  background: var(--t-bg-fff);
+  border: 1px solid #f0f0f0;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
   cursor: pointer;
 }
 
-/* 上段：左图 62×62（圆角 6）+ 右侧标题/时间，padding 12 */
-.cc-card-body {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px;
-}
-
 .cc-img {
-  width: 62px;
-  height: 62px;
-  border-radius: 6px;
-  background: var(--t-bg-fff);
+  width: 88px;
+  height: 88px;
+  border-radius: 8px;
+  background: var(--t-bg-f8f8f8);
   object-fit: cover;
   flex-shrink: 0;
 }
@@ -185,52 +240,44 @@ function onStatus(act) {
 .cc-card-info {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .cc-name {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--t-fg-161616);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.4;
 }
 
 .cc-time {
   margin-top: 6px;
   font-size: 12px;
-  color: #a4a4a4;
+  color: #999;
+  line-height: 1.5;
 }
 
-/* 底部状态条：37px，上分隔线（与列表页统一 #ededed）+ 状态文字 + 右箭头 */
-.cc-strip {
-  height: 37px;
-  box-sizing: border-box;
-  border-top: 1px solid #ededed;
-  padding: 0 12px;
+/* 状态胶囊：进行中黄底白字加粗 / 未开始·已结束浅灰底灰字 */
+.cc-pill-row {
+  margin-top: auto;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
 }
 
-[data-theme="dark"] .cc-strip {
-  border-top-color: rgba(255, 255, 255, 0.08);
+.cc-pill {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--t-fg-fff);
+  background: #ffc833;
+  border-radius: 6px;
+  padding: 5px 12px;
 }
 
-/* 状态文字：进行中用本站黄 #FBC72B；未开始/已结束灰（与列表页统一 #a4a4a4） */
-.cc-status {
-  font-size: 13px;
-  font-weight: 600;
-  color: #fbc72b;
-}
-
-.cc-status.off {
-  color: #a4a4a4;
+.cc-pill.off {
+  color: #999;
+  background: #f2f2f2;
   font-weight: 400;
-}
-
-.cc-arrow {
-  flex-shrink: 0;
 }
 
 .cc-empty {

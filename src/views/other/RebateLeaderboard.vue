@@ -26,7 +26,6 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import emptyImg from '@/assets/images/home/search-empty.png'
 const router = useRouter()
 const tabs = ['日排行', '周排行', '月排行']
 const cur = ref('日排行')

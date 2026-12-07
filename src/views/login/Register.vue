@@ -45,7 +45,13 @@ function goLogin() { router.push('/pages/login/login') }
 </script>
 
 <style scoped>
-.rg-page { min-height: 100vh; background: var(--t-bg-fff); }
+.rg-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: var(--t-bg-fff);
+  /* 真机状态栏安全区留白，防止返回箭头被压 */
+  padding-top: env(safe-area-inset-top);
+}
 .nav-bar { position: relative; height: 44px; display: flex; align-items: center; }
 .nav-back { position: absolute; left: 16px; width: 26px; height: 44px; display: flex; align-items: center; }
 .nav-back img { width: 10px; height: 18px; object-fit: contain; }

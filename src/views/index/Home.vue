@@ -215,7 +215,6 @@ import searchIcon from '@/assets/images/home/index_serch.png'
 import serviceIcon from '@/assets/images/header/ibpro_service.png'
 import bellIcon from '@/assets/images/header/ibpro_notification.png'
 import moreIcon from '@/assets/images/home/notice_more_sibo.png'
-import emptyImg from '@/assets/images/home/search-empty.png'
 // 发现趋势横滑卡片：iBPro 原图（天下归一 / 铠甲战神）
 import trendTianxia from '@/assets/images/trend/trend_tianxia.png'
 import trendArmor from '@/assets/images/trend/trend_armor.gif'
@@ -317,10 +316,13 @@ async function loadAll() {
   }
 
   if (themeRes.code === 1) {
-    activities.value = (themeRes.data.play || []).map((p) => ({
-      ...p,
-      status: activityStatusOf(p),
-    }))
+    // 首页「精彩活动」只展示合成类活动；分解/置换在活动中心的三 tab 里展示
+    activities.value = (themeRes.data.play || [])
+      .filter((p) => (p.classify || 'regular') === 'regular')
+      .map((p) => ({
+        ...p,
+        status: activityStatusOf(p),
+      }))
   }
 }
 

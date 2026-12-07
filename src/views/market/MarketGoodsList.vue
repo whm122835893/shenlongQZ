@@ -188,8 +188,8 @@
         <div v-if="detail.batch_pay && sellList.length" class="act-btn act-batch" @click="goBatch">批量下单</div>
         <div class="act-btn act-flex" @click="goFastOrder">快捷下单</div>
       </template>
-      <div v-else-if="subTab === '求购'" class="act-btn act-flex" @click="showTodo">求购</div>
-      <div v-else-if="subTab === '委托'" class="act-btn act-flex" @click="showTodo">委托</div>
+      <div v-else-if="subTab === '求购'" class="act-btn act-flex" @click="router.push('/pages/market/submitBegBuy')">求购</div>
+      <div v-else-if="subTab === '委托'" class="act-btn act-flex" @click="router.push('/pages/market/submitEntrust')">委托</div>
     </div>
 
     <div v-if="toast" class="toast">{{ toast }}</div>
@@ -256,10 +256,6 @@ function showToast(text) {
   toastTimer = setTimeout(() => (toast.value = ''), 2000)
 }
 
-function showTodo() {
-  showToast('将在后续任务中实现')
-}
-
 /** 寄售行点击（原站 mGoodsList toDetails：$u.route("/pages/market/detail", {id: 行id})） */
 function goSellDetail(row) {
   router.push({ path: '/pages/market/detail', query: { id: row.id } })
@@ -272,7 +268,8 @@ function goBeg(row) {
     showToast('当前未持有该藏品')
     return
   }
-  showToast('将在后续任务中实现')
+  // 原站 toSell：持有该藏品 → 跳应求购买卖页
+  router.push({ path: '/pages/market/sellBegBuy', query: { id: row.goods_id } })
 }
 
 function goFastOrder() {

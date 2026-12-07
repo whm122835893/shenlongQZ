@@ -108,13 +108,13 @@ function accountInput(e) {
 }
 
 function onRegister() {
-  showToast('注册页将在后续页面任务中实现')
+  router.push('/pages/login/register')
 }
 function onForget() {
-  showToast('忘记密码将在后续页面任务中实现')
+  router.push('/pages/login/forgetPwd')
 }
 function onCaptchaLogin() {
-  showToast('验证码登录将在后续页面任务中实现')
+  router.push('/pages/login/captchaLogin')
 }
 // 协议正文已本地化到 public/agreement/，这里只传本地 key（不依赖原站）
 function onAgreement(name) {
@@ -159,7 +159,8 @@ async function onLogin() {
 .top-bar {
   display: flex;
   justify-content: flex-end;
-  padding: 18px 0 0;
+  /* 真机状态栏安全区留白，防止「注册」入口被压 */
+  padding: calc(18px + env(safe-area-inset-top)) 0 0;
   margin: 0 -30px;
   padding-right: 15px;
 }
