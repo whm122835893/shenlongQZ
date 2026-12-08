@@ -1,5 +1,7 @@
 <template>
   <div class="as-page">
+    <!-- 下拉刷新作用域：整页内容（概览头+主tab+列表）一起被推下去，避免只推头部盖住 tab 行 -->
+    <div class="as-content">
     <!-- 资产概览头（对齐 Reality Box 资产页：标题+大总数+四项统计+钱包/售出卡片） -->
     <div class="as-head">
       <div class="as-title">我的资产(项)</div>
@@ -122,6 +124,7 @@
         <div class="empty-text u-empty-text">目前没有任何数据</div>
       </div>
     </div>
+    </div>
 
     <CompoundTabBar active="资产" @switch="onTabSwitch" />
 
@@ -232,7 +235,9 @@ async function loadList() {
 loadList()
 
 // 下拉刷新（原站 mescroll：资产页可下拉重新加载）
-usePullRefresh(loadList)
+// 指定 .as-content 为下拉主体：概览头+tab+列表整体下移；
+// 自动探测会误选 .as-head（只有头部下移、盖住主 tab 行）——已踩坑修复
+usePullRefresh(loadList, { contentSelector: '.as-content', top: 12 })
 
 function switchMainTab(t) {
   if (mainTab.value === t) return
