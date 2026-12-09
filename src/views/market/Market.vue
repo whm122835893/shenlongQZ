@@ -110,8 +110,29 @@
         </div>
       </div>
 
+      <!-- 骨架屏（对齐 iBox：数据加载中显示灰色占位块，按当前视图分两种形态） -->
+      <template v-if="loading">
+        <div v-if="viewMode === 'list'" class="mk-sk-list">
+          <div v-for="i in 6" :key="i" class="mk-sk-row">
+            <div class="mk-sk-img"></div>
+            <div class="mk-sk-lines">
+              <div class="mk-sk-line w40"></div>
+              <div class="mk-sk-line w60"></div>
+            </div>
+            <div class="mk-sk-price"></div>
+          </div>
+        </div>
+        <div v-else class="mk-sk-cards">
+          <div v-for="i in 6" :key="i" class="mk-sk-card">
+            <div class="mk-sk-cardimg"></div>
+            <div class="mk-sk-line w70"></div>
+            <div class="mk-sk-line w40"></div>
+          </div>
+        </div>
+      </template>
+
       <!-- 列表/卡片双视图（塞波岛实测切换：行式 358×52 mb16 ↔ 两列卡片 168 宽 gap10） -->
-      <template v-if="sortedList.length">
+      <template v-else-if="sortedList.length">
         <div v-if="viewMode === 'list'" class="mk-list">
           <div v-for="g in sortedList" :key="g.id" class="mk-row" @click="onRow(g)">
             <img class="row-img" :src="g.listimg" :alt="g.name" />
@@ -174,6 +195,7 @@ import { useRouter } from 'vue-router'
 import CompoundTabBar from '@/components/CompoundTabBar.vue'
 import { usePullRefresh } from '@/composables/usePullRefresh'
 import { getMarketList, getSeries } from '@/api'
+import { usePageCacheStore } from '@/store/pageCache'
 import rankLike from '@/assets/images/market/rank_like.png'
 import rankUnlike from '@/assets/images/market/rank_unlike.png'
 import emptyBox from '@/assets/images/market/empty_box.png'
@@ -185,6 +207,7 @@ import rankEntry from '@/assets/images/market/rank_entry.png'
 const router = useRouter()
 const toast = ref('')
 let toastTimer = null
+const loading = ref(true) // 首屏/下拉刷新加载中：列表区显示骨架屏
 
 /** 顶部市场类型（原站实测：活动市场/秒转/实物市场/我的关注） */
 const marketTabs = [
@@ -205,6 +228,12 @@ const seriesId = ref(-1)
 
 const list = ref([])
 const liked = ref({})
+// 会话缓存：登录后首次进入显示骨架，之后再进入本页直接渲染缓存+静默刷新
+const cachedList = usePageCacheStore().get('marketList')
+if (cachedList?.length) {
+  list.value = cachedList
+  loading.value = false
+}
 const sortKey = ref('')
 const sortAsc = ref(false)
 /** 未退市开关（塞波岛 search-row 右侧；开启后隐藏无挂单藏品） */
@@ -247,22 +276,30 @@ function showToast(text) {
   toastTimer = setTimeout(() => (toast.value = ''), 2000)
 }
 
-async function loadList() {
-  const res = await getMarketList()
-  if (res.code === 1) {
-    list.value = res.data || []
-    list.value.forEach((g) => {
-      if (liked.value[g.id] === undefined) liked.value[g.id] = !!g.is_like
-    })
+async function loadList(silent = false) {
+  // silent：已有缓存/已加载过时静默刷新（保留旧内容，不闪骨架）
+  if (!silent) loading.value = true
+  try {
+    const res = await getMarketList()
+    if (res.code === 1) {
+      list.value = res.data || []
+      usePageCacheStore().set('marketList', list.value)
+      list.value.forEach((g) => {
+        if (liked.value[g.id] === undefined) liked.value[g.id] = !!g.is_like
+      })
+    }
+  } finally {
+    loading.value = false
   }
 }
 
 // 下拉刷新：与原站一致——顶部两类 Tab 不动，内容区整体下移露出金龙 lottie，松手重新拉列表
 // top:116 = 顶部Tab(71)与系列Tab(78~116)之和；contentSelector 指定下移的内容区
-usePullRefresh(loadList, { top: 133, contentSelector: '.mk-content' })
+usePullRefresh(() => loadList(), { top: 133, contentSelector: '.mk-content' })
 
 onMounted(async () => {
-  await loadList()
+  // 有会话缓存：静默刷新不闪骨架；无缓存（登录后首次）：走骨架加载
+  await loadList(!!cachedList?.length)
   const res = await getSeries(10)
   // 系列 Tab 数据来自原站 API；页面展示的 3 个与原站截图一致
   if (res.code === 1 && res.data?.length) {
@@ -275,7 +312,8 @@ function onTopTab(name) {
   topTab.value = name
   // 「我的关注」当前为空数据；其余 Tab 复用同一列表 [假设]
   if (name === '我的关注') list.value = []
-  else loadList()
+  // 登录后首载过即可：之后切 Tab 一律静默刷新，不再重走骨架
+  else loadList(true)
 }
 
 function onSeries(s) {
@@ -742,6 +780,80 @@ function onTabSwitch(item) {
 /* 列表：mt19，行 358×52 mb16 */
 .mk-list {
   margin-top: 19px;
+}
+
+/* ==== 骨架屏（iBox 同款灰块呼吸；行式/卡片两种形态跟随当前视图） ==== */
+.mk-sk-list {
+  margin-top: 19px;
+}
+.mk-sk-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0 26px;
+}
+.mk-sk-img {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background: #eef0f2;
+  animation: mk-sk-pulse 1.2s ease-in-out infinite;
+}
+.mk-sk-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mk-sk-line {
+  height: 13px;
+  border-radius: 7px;
+  background: #eef0f2;
+  animation: mk-sk-pulse 1.2s ease-in-out infinite;
+}
+.mk-sk-line.w40 { width: 40%; }
+.mk-sk-line.w60 { width: 60%; }
+.mk-sk-line.w70 { width: 70%; }
+.mk-sk-price {
+  width: 64px;
+  height: 16px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background: #eef0f2;
+  animation: mk-sk-pulse 1.2s ease-in-out infinite;
+  animation-delay: 0.15s;
+}
+.mk-sk-row:nth-child(2n) .mk-sk-img,
+.mk-sk-row:nth-child(2n) .mk-sk-line { animation-delay: 0.1s; }
+.mk-sk-cards {
+  margin-top: 19px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.mk-sk-card {
+  border-radius: 10px;
+  background: var(--t-bg-fff);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mk-sk-cardimg {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: #eef0f2;
+  animation: mk-sk-pulse 1.2s ease-in-out infinite;
+}
+.mk-sk-card .mk-sk-line { animation-delay: 0.1s; }
+.mk-sk-card:nth-child(2n) .mk-sk-cardimg,
+.mk-sk-card:nth-child(2n) .mk-sk-line { animation-delay: 0.25s; }
+@keyframes mk-sk-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 
 .mk-row {

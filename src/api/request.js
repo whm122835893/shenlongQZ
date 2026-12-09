@@ -58,6 +58,8 @@ async function request({ url, method = 'POST', data = {}, headers = {} }) {
   const finalHeaders = { ...headers }
   if (token) finalHeaders.token = token
   const result = await handler(data, finalHeaders, prefixKey ? key.slice(prefixKey.length) : undefined)
+  // 模拟真实网络延迟：让骨架屏/加载态真实呈现（接真实后端后此行可删除）
+  await new Promise((r) => setTimeout(r, 250))
   console.debug('[mock api]', key, data, '->', result)
   return result
 }

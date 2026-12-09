@@ -84,6 +84,7 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useThemeStore } from '@/store/theme'
+import { usePageCacheStore } from '@/store/pageCache'
 import themeIcon from '@/assets/images/set/icon_theme_light.png'
 import cacheIcon from '@/assets/images/set/icon_clear_cache_light.png'
 import privacyIcon from '@/assets/images/set/icon_privacy_light.png'
@@ -127,6 +128,7 @@ const showLogout = ref(false)
 function doLogout() {
   showLogout.value = false
   localStorage.removeItem('token')
+  usePageCacheStore().clear()
   router.replace('/pages/login/login')
 }
 

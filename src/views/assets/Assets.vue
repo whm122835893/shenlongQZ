@@ -76,7 +76,7 @@
             class="search-input"
             type="text"
             placeholder="搜索关键词..."
-            @input="loadList"
+            @input="loadList(true)"
           />
         </div>
         <div class="compound-filter" @click="toggleCompound">
@@ -92,7 +92,19 @@
       <!-- 列表（原站实测：表头 资产详情/参考价 12px #B6B6B6；
            行 358×70，分割线 #F0F0F0；图 41×41，名称 14px/500 #323232，
            持有 11px #A4A4A4，参考价 14px/500 #323232） -->
-      <div class="list-wrap" v-if="list.length">
+      <!-- 骨架屏（iBox 同款：数据加载中显示灰色占位行，行结构与真实行一致） -->
+      <div v-if="loading" class="as-sk-list">
+        <div v-for="i in 4" :key="i" class="as-sk-row">
+          <div class="as-sk-img"></div>
+          <div class="as-sk-lines">
+            <div class="as-sk-line w40"></div>
+            <div class="as-sk-line w30"></div>
+          </div>
+          <div class="as-sk-price"></div>
+        </div>
+      </div>
+
+      <div class="list-wrap" v-else-if="list.length">
         <div class="list-header">
           <span>资产详情</span>
           <span>参考价</span>
@@ -118,8 +130,7 @@
       </div>
 
       <!-- 空状态（原站 mescroll 空态实测：140×140 图 + 文字13px #999） -->
-      <div v-else class="empty-wrap">
-        <img class="u-empty-light" src="@/assets/images/market/empty_box.png" alt="" />
+      <div v-else class="empty-wrap">        <img class="u-empty-light" src="@/assets/images/market/empty_box.png" alt="" />
         <img class="u-empty-dark" src="@/assets/images/home/search-empty.png" alt="" />
         <div class="empty-text u-empty-text">目前没有任何数据</div>
       </div>
@@ -160,6 +171,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { usePullRefresh } from '@/composables/usePullRefresh'
 import { getMyCollection, getCollectionInstances } from '@/api/index.js'
+import { usePageCacheStore } from '@/store/pageCache'
 import CompoundTabBar from '@/components/CompoundTabBar.vue'
 
 const router = useRouter()
@@ -172,6 +184,7 @@ const subTab = ref('藏品')
 const keyword = ref('')
 const onlyCompound = ref(false)
 const list = ref([])
+const loading = ref(true) // 首次进入/下拉刷新加载中：显示骨架屏
 const toast = ref('')
 let toastTimer = null
 
@@ -187,6 +200,17 @@ const statItems = ref([
   { label: '实物', num: 0 },
   { label: '秒转', num: 0 },
 ])
+// 会话缓存：登录后首次进入显示骨架，之后再进入本页直接渲染缓存+静默刷新
+const cachedList = usePageCacheStore().get('assetsList')
+const cachedStats = usePageCacheStore().get('assetsStats')
+if (cachedList?.length) {
+  list.value = cachedList
+  loading.value = false
+  if (cachedStats) {
+    total.value = cachedStats.total
+    statItems.value[0].num = cachedStats.zangpin
+  }
+}
 
 function loadStats(rows) {
   const sum = rows.reduce((acc, r) => acc + (r.num || 0), 0)
@@ -220,40 +244,56 @@ function showToast(text) {
   toastTimer = setTimeout(() => (toast.value = ''), 2000)
 }
 
-async function loadList() {
-  // 原站仅「数字资产-藏品」Tab 返回列表数据；其余 Tab 组合当前账号无数据，显示空态 [假设]
-  if (mainTab.value === '数字资产' && subTab.value === '藏品') {
-    const res = await getMyCollection(keyword.value, onlyCompound.value ? 1 : 0)
-    let rows = res.data.data || []
-    if (onlyCompound.value) rows = rows.filter((r) => r.can_compound === 1)
-    list.value = rows
-    if (!keyword.value && !onlyCompound.value) loadStats(res.data.data || [])
-  } else {
-    list.value = []
+async function loadList(silent = false) {
+  // silent：切换到已加载过的 Tab 时静默刷新（保留旧内容，不闪骨架）
+  if (!silent) loading.value = true
+  try {
+    // 原站仅「数字资产-藏品」Tab 返回列表数据；其余 Tab 组合当前账号无数据，显示空态 [假设]
+    if (mainTab.value === '数字资产' && subTab.value === '藏品') {
+      const res = await getMyCollection(keyword.value, onlyCompound.value ? 1 : 0)
+      let rows = res.data.data || []
+      if (onlyCompound.value) rows = rows.filter((r) => r.can_compound === 1)
+      list.value = rows
+      if (!keyword.value && !onlyCompound.value) {
+        loadStats(res.data.data || [])
+        // 未过滤的完整结果写入会话缓存：下次进入本页不重复加载
+        usePageCacheStore().set('assetsList', rows)
+        usePageCacheStore().set('assetsStats', {
+          total: total.value,
+          zangpin: statItems.value[0].num,
+        })
+      }
+    } else {
+      list.value = []
+    }
+  } finally {
+    loading.value = false
   }
 }
-loadList()
+// 有会话缓存：静默刷新不闪骨架；无缓存（登录后首次）：走骨架加载
+loadList(!!cachedList?.length)
 
 // 下拉刷新（原站 mescroll：资产页可下拉重新加载）
 // 指定 .as-content 为下拉主体：概览头+tab+列表整体下移；
 // 自动探测会误选 .as-head（只有头部下移、盖住主 tab 行）——已踩坑修复
-usePullRefresh(loadList, { contentSelector: '.as-content', top: 12 })
+usePullRefresh(() => loadList(), { contentSelector: '.as-content', top: 12 })
 
 function switchMainTab(t) {
   if (mainTab.value === t) return
   mainTab.value = t
-  loadList()
+  // 登录后首载过即可：之后切 Tab 一律静默刷新，不再重走骨架
+  loadList(true)
 }
 
 function switchSubTab(s) {
   if (subTab.value === s) return
   subTab.value = s
-  loadList()
+  loadList(true)
 }
 
 function toggleCompound() {
   onlyCompound.value = !onlyCompound.value
-  loadList()
+  loadList(true)
 }
 
 // 与原站一致：图片不可用时显示空白缩略图（不显示占位图案）
@@ -490,6 +530,55 @@ function onTabSwitch(item) {
 .list-wrap {
   margin-top: 14px;
 }
+
+/* ==== 骨架屏（iBox 同款灰块呼吸；行结构与真实资产行一致：左图+名称/持有+右价格） ==== */
+.as-sk-list {
+  margin-top: 14px;
+}
+.as-sk-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+}
+.as-sk-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  background: #eef0f2;
+  animation: as-sk-pulse 1.2s ease-in-out infinite;
+}
+.as-sk-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.as-sk-line {
+  height: 13px;
+  border-radius: 7px;
+  background: #eef0f2;
+  animation: as-sk-pulse 1.2s ease-in-out infinite;
+}
+.as-sk-line.w30 { width: 30%; }
+.as-sk-line.w40 { width: 40%; }
+.as-sk-price {
+  width: 56px;
+  height: 15px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background: #eef0f2;
+  animation: as-sk-pulse 1.2s ease-in-out infinite;
+  animation-delay: 0.15s;
+}
+.as-sk-row:nth-child(2n) .as-sk-img,
+.as-sk-row:nth-child(2n) .as-sk-line { animation-delay: 0.1s; }
+@keyframes as-sk-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
 
 .list-header {
   height: 35px;

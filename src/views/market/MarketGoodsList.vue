@@ -62,7 +62,17 @@
 
       <!-- 寄售挂单 -->
       <template v-if="subTab === '寄售'">
-        <div v-if="sellList.length" class="sell-list">
+        <!-- 骨架屏（iBox 同款：左方块+右两条，灰色呼吸闪烁，数据到达后替换为真实列表） -->
+        <div v-if="loading" class="sk-list">
+          <div v-for="i in 4" :key="i" class="sk-row">
+            <div class="sk-thumb"></div>
+            <div class="sk-lines">
+              <div class="sk-line w60"></div>
+              <div class="sk-line w40"></div>
+            </div>
+          </div>
+        </div>
+        <div v-else-if="sellList.length" class="sell-list">
           <div v-for="a in sellList" :key="a.id" class="sell-row" @click="goSellDetail(a)">
             <div class="sr-left">
               <div class="sr-name-row">
@@ -200,6 +210,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { usePullRefresh } from '@/composables/usePullRefresh'
+import { usePageCacheStore } from '@/store/pageCache'
 import {
   getMarketGoodsDetail,
   getMarketGoodsListByGoodsId,
@@ -226,6 +237,7 @@ const subTab = ref('寄售')
 const detail = ref({})
 const followed = ref(false) // 关注星标（本地态）
 const sellList = ref([])
+const loading = ref(true) // 首屏数据加载中：列表区显示骨架屏（对齐 iBox 挂单列表）
 const begList = ref([])
 const prepayList = ref([])
 const dealList = ref([])
@@ -301,34 +313,53 @@ function fmtDate(ts) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
 }
 
-async function loadDetail() {
+async function loadDetail(silent = false) {
   const id = route.query.id
   const type = route.query.goodsType || '2'
-  // 重置状态（原站每次导航为新页面实例）
-  detail.value = {}
-  sellList.value = []
-  begList.value = []
-  prepayList.value = []
-  dealList.value = []
-  tradeInfo.value = {}
-  noticeList.value = []
-  mainTab.value = '挂单列表'
-  subTab.value = '寄售'
-  scrollTop.value = 0
+  const cacheStore = usePageCacheStore()
+  // 会话缓存：登录后首次进入本页显示骨架，之后再进入直接渲染缓存+后台静默刷新
+  const cacheKey = `goodsDetail:${id}:${type}`
+  const cached = silent ? cacheStore.get(cacheKey) : null
+  const useCache = !!cached
+
+  if (useCache) {
+    detail.value = cached.detail
+    sellList.value = cached.sellList
+    noticeList.value = cached.noticeList
+    begList.value = cached.begList
+    prepayList.value = cached.prepayList
+    tradeInfo.value = cached.tradeInfo
+    dealList.value = cached.dealList
+    loading.value = false
+  } else {
+    // 重置状态（原站每次导航为新页面实例）
+    loading.value = true
+    detail.value = {}
+    sellList.value = []
+    begList.value = []
+    prepayList.value = []
+    dealList.value = []
+    tradeInfo.value = {}
+    noticeList.value = []
+    mainTab.value = '挂单列表'
+    subTab.value = '寄售'
+    scrollTop.value = 0
+  }
   // 藏品详情（原站：id 不存在时 data 为空数组 → 页面显示「该藏品不存在」+ 已退市空态）
   const detailRes = await getMarketGoodsDetail(id, type)
   const d = detailRes.data
   if (Array.isArray(d) && d.length === 0) {
     showToast('该藏品不存在')
-  } else {
-    detail.value = d
-    // 相关公告（search=藏品名）
-    const affRes = await getAfficheListBySearch(d.name)
-    noticeList.value = affRes.data?.data || []
+    return
   }
+  detail.value = d
+  // 相关公告（search=藏品名）
+  const affRes = await getAfficheListBySearch(d.name)
+  noticeList.value = affRes.data?.data || []
   // 寄售挂单
   const sellRes = await getMarketGoodsListByGoodsId(id, type)
   sellList.value = sellRes.data?.list || []
+  if (!useCache) loading.value = false
   // 求购 / 委托（原站实测当前均为空）
   const begRes = await getBegBuyList(id, type)
   begList.value = begRes.data?.data || []
@@ -338,21 +369,32 @@ async function loadDetail() {
   const tradeRes = await getTradingInformation(id, 1)
   tradeInfo.value = tradeRes.data || {}
   dealList.value = tradeRes.data?.list || []
+  // 成功加载后写入会话缓存：下次进入本页不重复加载
+  cacheStore.set(cacheKey, {
+    detail: detail.value,
+    sellList: sellList.value,
+    noticeList: noticeList.value,
+    begList: begList.value,
+    prepayList: prepayList.value,
+    tradeInfo: tradeInfo.value,
+    dealList: dealList.value,
+  })
 }
 
 onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
-  loadDetail()
+  // silent：有会话缓存直接渲染+静默刷新；无缓存（登录后首次）走骨架
+  loadDetail(true)
 })
 
 // 下拉刷新（原站 mescroll：藏品挂单列表可下拉重新加载；模糊背景层反向位移保持固定不动）
-usePullRefresh(loadDetail, { top: 0, contentSelector: '.mgl-body', fixedSelector: '.circle-box' })
+usePullRefresh(() => loadDetail(false), { top: 0, contentSelector: '.mgl-body', fixedSelector: '.circle-box' })
 
 /* 同路由仅 query 变化时（vue-router 复用组件实例）重新加载，模拟原站新页面行为 */
 watch(
   () => route.query.id,
   (nv) => {
-    if (nv && route.path === '/pages/market/marketGoodsList') loadDetail()
+    if (nv && route.path === '/pages/market/marketGoodsList') loadDetail(true)
   }
 )
 
@@ -608,6 +650,46 @@ onUnmounted(() => {
 .sell-list {
   padding: 0 0;
 }
+
+/* ==== 骨架屏（iBox 同款：左方块 + 右两条横线，灰色呼吸闪烁） ==== */
+.sk-list {
+  padding: 8px 0;
+}
+.sk-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 16px;
+}
+.sk-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  background: #eef0f2;
+  animation: sk-pulse 1.2s ease-in-out infinite;
+}
+.sk-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sk-line {
+  height: 14px;
+  border-radius: 7px;
+  background: #eef0f2;
+  animation: sk-pulse 1.2s ease-in-out infinite;
+}
+.sk-line.w60 { width: 60%; }
+.sk-line.w40 { width: 40%; animation-delay: 0.15s; }
+.sk-row:nth-child(2n) .sk-thumb { animation-delay: 0.1s; }
+.sk-row:nth-child(2n) .sk-line { animation-delay: 0.25s; }
+@keyframes sk-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
 .sell-row {
   display: flex;
   align-items: center;

@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { login as apiLogin, getUserInfo } from '@/api'
+import { usePageCacheStore } from '@/store/pageCache'
 
 export const useUserStore = defineStore('user', {
   state: () => ({
@@ -15,6 +16,8 @@ export const useUserStore = defineStore('user', {
       this.userInfo = userinfo
       localStorage.setItem('token', userinfo.token)
       localStorage.setItem('userInfo', JSON.stringify(userinfo))
+      // 新登录会话：清空页面数据缓存，各页面重新首载一次
+      usePageCacheStore().clear()
       return userinfo
     },
     async fetchUserInfo() {
@@ -28,6 +31,7 @@ export const useUserStore = defineStore('user', {
       this.userInfo = null
       localStorage.removeItem('token')
       localStorage.removeItem('userInfo')
+      usePageCacheStore().clear()
     },
   },
 })
